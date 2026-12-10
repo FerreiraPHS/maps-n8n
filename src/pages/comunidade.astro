@@ -6,9 +6,12 @@ import { site } from '../data/site';
 ---
 <Base titulo="Comunidade" descricao="Conheça a comunidade n8n Porto Alegre e participe dos encontros.">
 <section slot="abertura" class="page-head container split">
-  <div class="stack-lg">
+  <div class="community-intro stack-lg">
     <p class="eyebrow">GENTE QUE CONSTRÓI / 04</p>
-    <h1>Automação é<br /><span class="accent">coisa de gente.</span></h1>
+    <h1>
+      <span class="community-title-line">Automação é</span>
+      <span class="accent">coisa de gente.</span>
+    </h1>
     <p class="lead">Um espaço para quem quer aprender, compartilhar e descobrir o que é possível construir com n8n em Porto Alegre.</p>
     <div class="actions">
       <a class="btn" href={site.comunidade.whatsapp}>Entrar no WhatsApp</a>
@@ -22,3 +25,19 @@ import { site } from '../data/site';
 <section class="section"><div class="container split"><div class="stack-lg"><p class="eyebrow">SOBRE A COMUNIDADE</p><h2>Ideias que conectam pessoas.</h2><p>Dos primeiros nós aos projetos mais ambiciosos, a comunidade é um ponto de encontro para trocar experiências e aprender fazendo.</p><p>Acompanhe os eventos do n8n, participe das conversas e traga suas dúvidas e descobertas.</p></div><div class="quote-panel"><span>✳</span><p>Bora automatizar?</p><small>Porto Alegre, Brasil.</small></div></div></section>
 <section class="section"><div class="container stack-lg"><p class="eyebrow">QUEM ESTÁ POR TRÁS</p><h2>{site.paulo.nome}</h2><p class="lead">{site.paulo.papel}. Compartilhando conhecimento e aproximando pessoas através da automação.</p><div class="actions"><a href={site.paulo.instagram}>Instagram ↗</a><a href={site.paulo.linkedin}>LinkedIn ↗</a></div></div></section>
 </Base>
+
+<style>
+  .community-intro {
+    container-type: inline-size;
+  }
+
+  .community-intro h1 {
+    max-width: none;
+    font-size: min(var(--step-4), 14.4cqi);
+    overflow-wrap: normal;
+  }
+
+  .community-title-line {
+    display: block;
+  }
+</style>
