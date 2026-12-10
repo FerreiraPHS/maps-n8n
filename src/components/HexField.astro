@@ -1,0 +1,150 @@
+<canvas class="hex-field" aria-hidden="true"></canvas>
+
+<style>
+  .hex-field {
+    --hex-face: color-mix(in srgb, var(--surface) 74%, var(--bg));
+    --hex-edge: color-mix(in srgb, var(--bg) 64%, black);
+    --hex-light: color-mix(in srgb, var(--pink) 29%, var(--surface));
+    --hex-warm: color-mix(in srgb, var(--red) 16%, var(--surface));
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  type Tile = { x: number; y: number; grain: number };
+
+  function mountHexField(canvas: HTMLCanvasElement, stage: HTMLElement, ctx: CanvasRenderingContext2D) {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const style = getComputedStyle(canvas);
+    const face = style.getPropertyValue('--hex-face').trim();
+    const edge = style.getPropertyValue('--hex-edge').trim();
+    const light = style.getPropertyValue('--hex-light').trim();
+    const warm = style.getPropertyValue('--hex-warm').trim();
+    const corners = Array.from({ length: 6 }, (_, index) => {
+      const angle = (index - 0.5) * Math.PI / 3;
+      return [Math.cos(angle), Math.sin(angle)];
+    });
+
+    let width = 0;
+    let height = 0;
+    let size = 0;
+    let tiles: Tile[] = [];
+    let frame = 0;
+    let goal = 0;
+    let intensity = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let cursorX = 0;
+    let cursorY = 0;
+
+    function hexagon(x: number, y: number, radius: number) {
+      ctx.beginPath();
+      for (const [dx, dy] of corners) ctx.lineTo(x + dx * radius, y + dy * radius);
+      ctx.closePath();
+    }
+
+    function paint() {
+      frame = 0;
+      const move = !preference.matches;
+      intensity = move ? intensity + (goal - intensity) * 0.14 : 0;
+      cursorX += (targetX - cursorX) * 0.21;
+      cursorY += (targetY - cursorY) * 0.21;
+      ctx.clearRect(0, 0, width, height);
+
+      for (const tile of tiles) {
+        const dx = tile.x - cursorX;
+        const dy = tile.y - cursorY;
+        const distance = Math.hypot(dx, dy);
+        const push = Math.exp(-((distance / (size * 2.2)) ** 2));
+        const lift = intensity * push;
+        const shift = lift * size * 0.72;
+        const x = tile.x + (dx / Math.max(distance, 1)) * shift;
+        const y = tile.y + (dy / Math.max(distance, 1)) * shift - lift * size * 0.12;
+        const radius = (size - 1.1) * (1 - lift * 0.38);
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = edge;
+        hexagon(x - lift * 5, y + 1 + lift * 17, radius);
+        ctx.fill();
+
+        ctx.fillStyle = face;
+        hexagon(x, y, radius);
+        ctx.fill();
+
+        const leftLight = Math.hypot((tile.x / width - 0.12) * 4.1, (tile.y / height - 0.02) * 3.2);
+        const rightLight = Math.hypot((tile.x / width - 0.93) * 3.4, (tile.y / height - 0.74) * 4);
+        const left = Math.exp(-(leftLight ** 2));
+        const right = Math.exp(-(rightLight ** 2));
+        ctx.fillStyle = left > right ? light : warm;
+        ctx.globalAlpha = Math.min(0.86, Math.max(left, right) * 0.68 + tile.grain * 0.11 + lift * 0.27);
+        ctx.fill();
+      }
+
+      const settling = Math.abs(goal - intensity) > 0.004;
+      const following = goal > 0 && Math.hypot(targetX - cursorX, targetY - cursorY) > 0.4;
+      if (move && (settling || following)) schedule();
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(paint);
+    }
+
+    function resize() {
+      ({ width, height } = canvas.getBoundingClientRect());
+      if (!width || !height) return;
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      size = Math.max(43, Math.min(133, width / 11.5));
+      const stepX = Math.sqrt(3) * size;
+      const stepY = size * 1.5;
+      tiles = [];
+      for (let row = -1; row <= Math.ceil(height / stepY) + 1; row++) {
+        for (let col = -1; col <= Math.ceil(width / stepX) + 1; col++) {
+          tiles.push({
+            x: (col + (row % 2 ? 0.5 : 0)) * stepX,
+            y: row * stepY,
+            grain: (Math.sin(row * 19.1 + col * 43.7) + 1) / 2,
+          });
+        }
+      }
+      schedule();
+    }
+
+    stage.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || preference.matches) return;
+      const box = stage.getBoundingClientRect();
+      targetX = event.clientX - box.left;
+      targetY = event.clientY - box.top;
+      if (goal === 0 && intensity < 0.04) {
+        cursorX = targetX;
+        cursorY = targetY;
+      }
+      goal = 1;
+      schedule();
+    }, { passive: true });
+
+    stage.addEventListener('pointerleave', () => {
+      goal = 0;
+      schedule();
+    });
+
+    preference.addEventListener('change', () => {
+      goal = 0;
+      schedule();
+    });
+
+    new ResizeObserver(resize).observe(stage);
+  }
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.hex-field');
+  const stage = canvas?.parentElement;
+  const context = canvas?.getContext('2d');
+  if (canvas && stage && context) mountHexField(canvas, stage, context);
+</script>

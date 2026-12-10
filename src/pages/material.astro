@@ -1,0 +1,32 @@
+---
+import { caminho } from '../data/caminho';
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base titulo="Material" descricao="Apresentações e referências do workshop Do mapa ao fluxo.">
+<section slot="abertura" class="page-head container stack-lg"><p class="eyebrow">REFERÊNCIAS / 03</p><h1>Material para<br /><span class="accent">ir além.</span></h1><p class="lead">Reveja as apresentações e encontre a documentação para continuar praticando.</p></section>
+<section class="section">
+  <div class="container stack-lg">
+    <h2>Apresentações</h2>
+    <div class="cards">
+      <a class="card" href={caminho('/apresentacoes/abertura/index.html')}>
+        <h3>Abertura</h3>
+        <p>O contexto e as possibilidades do n8n.</p>
+        <span>Ver apresentação ↗</span>
+      </a>
+      <a class="card" href={caminho('/apresentacoes/pratica/index.html')}>
+        <h3>Prática em quatro nós</h3>
+        <p>Apresentação de palco com a versão didática da busca.</p>
+        <span>Ver apresentação ↗</span>
+      </a>
+      <a class="card" href={caminho('/apresentacoes/workshop-completo/index.html')}>
+        <h3>Workshop completo</h3>
+        <p>Uma caminhada pelos conceitos e pelos nove nós da prospecção completa.</p>
+        <span>Ver apresentação ↗</span>
+      </a>
+    </div>
+    <p class="muted">Os slides da prática descrevem a primeira versão, que só inseria o <code>place_id</code>. O <a href={caminho('/fluxos/prospeccao-4-nos/')}>JSON disponível para baixar</a> grava outros campos e insere ou atualiza pelo mesmo identificador.</p>
+  </div>
+</section>
+<section class="section"><div class="container stack-lg"><h2>Links úteis</h2><ul class="link-list"><li><a href={site.evento.luma}>Página do evento ↗</a></li><li><a href="https://docs.n8n.io/">Documentação do n8n ↗</a></li><li><a href="https://docs.n8n.io/data/data-tables/">Data Tables ↗</a></li><li><a href="https://developers.google.com/maps/documentation/places/web-service/text-search">Places API: Text Search ↗</a></li><li><a href="https://developers.google.com/maps/documentation/places/web-service/policies">Políticas da Places API ↗</a></li><li><a href="https://developers.google.com/maps/billing-and-pricing/pricing">Preços do Google Maps Platform ↗</a></li></ul></div></section>
+</Base>

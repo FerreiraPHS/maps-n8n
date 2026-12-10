@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Apresentação HTML</title>
+<style>
+
+:root{--bg:#F8F5EF;--surface:#E9E3D8;--text:#202820;--coral:#754A35;--aqua:#3B6658;
+--bg-rgb:248,245,239;--surface-rgb:233,227,216;--text-rgb:32,40,32;
+--font:system-ui,Arial,sans-serif;--font-head:system-ui,Arial,sans-serif;
+--safe:6.25%;--headline-size:5.42cqw;--body-size:2.09cqw;--headline-weight:750;--headline-leading:1.065;
+--image-saturation:1;--image-brightness:1}
+/* Motor: composição, interação e acessibilidade. Tokens de marca em tema.css. */
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { color: var(--text); background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 9px 12px; font: 600 13px var(--font); cursor: pointer; }
+button:hover { background: var(--surface); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+button:disabled { opacity: .3; cursor: default; }
+button[aria-pressed="false"]#motion-button { color: var(--aqua); }
+[hidden] { display: none !important; }
+#app { height: 100dvh; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.stage { width: min(100vw, calc((100dvh - 64px) * 16 / 9)); aspect-ratio: 16 / 9; position: relative; overflow: hidden; container-type: size; background: var(--bg); flex-shrink: 0; isolation: isolate; touch-action: pan-y pinch-zoom; outline: none; }
+.slide { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+.slide.departing .copy, .slide.departing .flow-labels, .slide.departing .stack-labels, .slide.departing .qr { visibility: hidden; }
+.visual-panel { position:absolute;z-index:3;right:6.25%;top:23%;width:31%;height:61%;border:1px solid var(--aqua);background:var(--surface);display:flex;align-items:center;justify-content:center;overflow:hidden; }
+.visual-panel img { width:100%;height:100%;object-fit:cover; }
+.visual-placeholder { padding:12%;font-size:1.2cqw;line-height:1.4;text-align:center; }
+.has-visual .copy { width:51%; }
+.portrait .visual-panel { position:relative;inset:auto;width:100%;height:190px;margin-top:32px; }
+.portrait .visual-placeholder { font-size:13px; }
+.portrait .slide.has-visual { padding:112px 7% 28px;overflow-y:auto; }
+.portrait .has-visual .copy { position:relative;top:auto;bottom:auto;left:auto;right:auto;width:100%; }
+.portrait .has-visual .brand { top:34px;left:7%; }
+.backdrop { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.layer { position: absolute; inset: -6%; width: 112%; height: 112%; background-position: center; background-size: cover; }
+.layer img, .still-image { width: 100%; height: 100%; object-fit: cover; display: block; }
+.layer img, .still-image { position: absolute; inset: 0; }
+.scrim { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg,rgba(var(--bg-rgb),.98) 0%,rgba(var(--bg-rgb),.88) 28%,rgba(var(--bg-rgb),.52) 54%,rgba(var(--bg-rgb),.08) 83%); }
+.scrim::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg,rgba(var(--bg-rgb),.82),transparent 22%); }
+.align-right .scrim { background: linear-gradient(270deg,rgba(var(--bg-rgb),.99) 0%,rgba(var(--bg-rgb),.94) 36%,rgba(var(--bg-rgb),.62) 52%,rgba(var(--bg-rgb),.06) 84%); }
+.align-center .scrim { background: radial-gradient(ellipse at center,rgba(var(--bg-rgb),.96) 5%,rgba(var(--bg-rgb),.92) 46%,rgba(var(--bg-rgb),.66) 100%); }
+.align-bottom .scrim { background: linear-gradient(0deg,rgba(var(--bg-rgb),.99) 0%,rgba(var(--bg-rgb),.94) 43%,rgba(var(--bg-rgb),.3) 100%); }
+.brand { position: absolute; top: 5.6%; left: var(--safe); z-index: 8; font-weight: 650; font-size: 1.67cqw; letter-spacing: .15em; }
+.brand img { display: block; max-width: 12cqw; max-height: 4cqw; object-fit: contain; }
+.copy { position: absolute; z-index: 5; left: var(--safe); top: 29%; width: 52%; }
+h1 { font-size: var(--headline-size); font-weight: var(--headline-weight); line-height: var(--headline-leading); letter-spacing: -.045em; margin: 0; text-wrap: balance; }
+.sub { font-size: var(--body-size); line-height: 1.38; font-weight: 400; margin: 2cqw 0 0; max-width: 45cqw; }
+.emphasis { color: var(--coral); }
+.align-right .copy { left: auto; right: var(--safe); width: 46%; top: 25%; }
+.align-center .copy { left: 13%; width: 74%; top: 31%; text-align: center; }
+.align-center .sub { max-width: none; margin-inline: auto; }
+.align-bottom .copy { left: var(--safe); top: auto; bottom: 13%; width: 87.5%; }
+.effect-stack .copy { top: 25%; width: 46%; }
+.effect-stack h1 { font-size: 5cqw; }
+.effect-still .copy { top: 31%; }
+.effect-still .backdrop { opacity: .55; }
+.effect-camera .backdrop { filter: saturate(var(--image-saturation)) brightness(var(--image-brightness)); }
+.effect-parallax .backdrop { filter: saturate(var(--image-saturation)) brightness(var(--image-brightness)); }
+.effect-camera .layer { transform-origin: var(--camera-origin,50% 50%); }
+.temporary { position: absolute; z-index: 7; bottom: 4%; right: var(--safe); max-width: 45%; text-align: right; font-size: 1.04cqw; line-height: 1.45; color: var(--text); padding: .5cqw .7cqw; background: rgba(var(--bg-rgb),.94); border: 1px solid rgba(var(--text-rgb),.18); border-radius: 3px; }
+.temporary b { color: var(--aqua); font-weight: 600; }
+.word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .13em; margin-bottom: -.13em; }
+.word { display: inline-block; }
+.stack { position: absolute; z-index: 4; left: 54%; top: 30%; width: 39%; height: 43%; perspective: 75cqw; }
+.stack-plates { position: absolute; inset: 0; transform-style: preserve-3d; }
+.plate { position: absolute; left: 7%; top: 10%; width: 64%; height: 73%; border: 1px solid rgba(var(--text-rgb),.5); border-radius: .5cqw; background: var(--surface); box-shadow: 0 1.2cqw 2cqw rgba(0,0,0,.25); transform: translate3d(var(--px),var(--py),var(--pz)) rotateY(-24deg) rotateX(7deg); }
+.plate-image { --px: -3cqw; --py: -2.5cqw; --pz: -6cqw; background: linear-gradient(135deg,var(--surface),var(--bg)); }
+.plate-scrim { --px: 1cqw; --py: 0cqw; --pz: 0cqw; background: linear-gradient(90deg,rgba(var(--bg-rgb),.95),rgba(var(--surface-rgb),.65)); border-color: var(--aqua); }
+.plate-text { --px: 5cqw; --py: 2.5cqw; --pz: 6cqw; background: rgba(var(--surface-rgb),.6); border-color: var(--coral); }
+.plate-text::before, .plate-text::after { content: ''; position: absolute; left: 12%; top: 28%; width: 58%; height: 6%; background: var(--text); border-radius: 3px; }
+.plate-text::after { top: 44%; width: 38%; background: var(--coral); }
+.stack-labels { position: absolute; left: -1%; top: 115%; width: 100%; display: flex; justify-content: space-between; gap: .5cqw; font-size: 2.09cqw; }
+.stack-labels span:nth-child(2) { color: var(--aqua); }
+.stack-labels span:nth-child(3) { color: var(--coral); }
+.flow-diagram { position: absolute; z-index: 4; left: 8%; top: 27%; width: 84%; height: 22%; }
+.flow-diagram svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flow-labels { position: absolute; left: 0; right: 0; top: -20%; display: grid; grid-template-columns: repeat(var(--count),1fr); font-size: 2.3cqw; font-weight: 600; text-align: center; }
+.flow-path { stroke: var(--aqua); stroke-width: 3; fill: none; }
+.flow-node { fill: var(--bg); stroke: var(--coral); stroke-width: 3; }
+.controls { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 4px; z-index: 12; background: var(--bg); flex-shrink: 0; }
+#counter { min-width: 55px; text-align: center; font-variant-numeric: tabular-nums; font-size: 13px; }
+.control-separator { width: 1px; height: 18px; background: var(--surface); margin: 0 8px; }
+.progress { height: 3px; width: 100%; background: var(--surface); flex-shrink: 0; }
+#progress-fill { height: 100%; width: 16.666%; background: var(--coral); display: block; }
+.overview { position: fixed; inset: 0; z-index: 30; background: var(--bg); padding: clamp(18px,4vw,60px); overflow: auto; }
+.overview header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.overview h2 { font-size: clamp(24px,3vw,40px); margin: 0; }
+.overview-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.overview-card { display: flex; flex-direction: column; gap: 14px; padding: 14px; text-align: left; background: var(--surface); border: 1px solid rgba(var(--text-rgb),.15); border-radius: 4px; }
+.overview-card[aria-current="true"] { border-color: var(--coral); }
+.overview-preview { width: 100%; aspect-ratio: 16/9; background: var(--bg); overflow: hidden; display: grid; place-items: center; color: var(--coral); font-size: 54px; font-weight: 700; }
+.overview-preview img { width: 100%; height: 100%; object-fit: cover; }
+.overview-card strong { font-size: clamp(17px,1.5vw,24px); line-height: 1.2; }
+.overview p { font-size: 15px; line-height: 1.5; }
+.notice { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); z-index: 40; max-width: 90vw; background: var(--surface); border: 1px solid var(--coral); border-radius: 5px; padding: 12px 18px; font-size: 14px; text-align: center; }
+.extras { display: flex; flex-direction: column; gap: 1cqw; font-size: 1.8cqw; margin-top: 1.4cqw; }
+.chips, .stats, .cols, .modules { display: flex; gap: 1cqw; flex-wrap: wrap; }
+.chip { padding: .35cqw .7cqw; border: 1px solid var(--aqua); border-radius: 3px; }
+.extra-card { flex: 1 1 0; min-width: 10cqw; background: var(--surface); padding: 1cqw; }
+.extra-card p { margin: .4cqw 0 0; }
+.stat-value { font-size: 2.6cqw; font-variant-numeric: tabular-nums; }
+.qr { position: absolute; z-index: 6; right: var(--safe); bottom: 12%; width: 12cqw; font-size: 1.5cqw; }
+.qr img { display: block; width: 100%; height: auto; background: white; padding: .5cqw; }
+.qr p { margin: .5cqw 0 0; }
+.aurora { position: absolute; inset: 0; background: radial-gradient(ellipse at 75% 60%,rgba(141,224,218,.12),transparent 55%); }
+.portrait .stage { width: 100vw; height: calc(100dvh - 64px); aspect-ratio: auto; }
+.portrait .brand { top: 5%; font-size: 15px; }
+.portrait .brand img { max-width: 120px; max-height: 44px; }
+.portrait .copy, .portrait .align-right .copy { top: 23%; left: 7%; right: auto; width: 86%; }
+.portrait h1, .portrait .effect-stack h1 { font-size: clamp(30px,8.2vw,48px); line-height: 1.1; }
+.portrait .sub { font-size: 18px; line-height: 1.4; max-width: none; margin-top: 22px; }
+.portrait .align-center .copy { top: 32%; text-align: center; }
+.portrait .effect-stack .copy { top: 16%; }
+.portrait .effect-stack .stack { left: 13%; top: 58%; width: 73%; height: 23%; }
+.portrait .stack-labels { font-size: 16px; top: 114%; }
+.portrait .align-bottom .copy { top: auto; bottom: 13%; }
+.portrait .flow-diagram { top: 30%; height: 13%; left: 7%; width: 86%; }
+.portrait .flow-labels { font-size: clamp(13px,3.8vw,20px); top: -12%; }
+.portrait .temporary { right: 7%; bottom: 3%; max-width: 86%; font-size: 11px; padding: 5px 7px; }
+.portrait .scrim, .portrait .align-right .scrim { background: linear-gradient(180deg,rgba(var(--bg-rgb),.98) 0%,rgba(var(--bg-rgb),.94) 46%,rgba(var(--bg-rgb),.55) 100%); }
+.portrait .effect-parallax .layer img { object-position: left center; }
+.portrait .extras { font-size: 15px; }
+.portrait .qr { width: 100px; font-size: 13px; }
+@media(max-width:600px) {
+  .controls { gap: 0; min-height: 58px; }
+  .controls button { padding: 9px 7px; font-size: 11px; min-height: 40px; }
+  .control-separator { margin: 0 3px; }
+  #counter { min-width: 42px; font-size: 12px; }
+  .overview-grid { grid-template-columns: 1fr; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+
+h1{font-family:var(--font-head)}.tag{font-size:1.75cqw;font-weight:600;margin:0 0 1.2cqw;letter-spacing:.04em}
+.demo-geometry{position:absolute;inset:0;width:100%;height:100%}.demo-geometry .surface{fill:var(--surface)}
+.demo-geometry .accent{fill:var(--coral);opacity:.25}.demo-geometry .line{stroke:var(--aqua);stroke-width:3;fill:none;opacity:.45}
+.portrait .tag{font-size:15px}.portrait .extra-card{min-width:110px;padding:10px}.portrait .stat-value{font-size:24px}
+.portrait .chips,.portrait .cols,.portrait .modules,.portrait .stats{gap:8px}.portrait .chip{padding:5px 8px}
+
+</style>
+<style id="brand-custom-css">
+/* Workshop n8n Porto Alegre. Cores e composição do template oficial Q4 Dark. */
+:root{--headline-size:5.65cqw;--headline-weight:560;--headline-leading:1.02;--body-size:2.13cqw;--ink-soft:#CDCDCD;--line:rgba(248,248,248,.19);--white-layer:#EEE;--panel-shadow:0 1.4cqw 3cqw #0006}
+#app,.controls{background:#111}
+.controls{border-top:1px solid rgba(248,248,248,.09)}
+button[aria-pressed=true]#motion-button{color:var(--coral)}
+.stage{box-shadow:0 0 65px #0004}
+.slide::after{content:'';position:absolute;left:var(--safe);right:var(--safe);bottom:5.25%;height:1px;background:var(--line);pointer-events:none;z-index:5}
+.brand{top:6.1%;letter-spacing:0}
+.brand img{width:9.7cqw;max-width:none;max-height:2.6cqw}
+.slide-index{position:absolute;z-index:8;top:6.5%;right:var(--safe);font-size:1.03cqw;font-variant-numeric:tabular-nums;letter-spacing:.15em;color:var(--ink-soft)}
+.slide .copy{top:22%;width:calc(100% - 2 * var(--safe))}
+.copy h1{text-wrap:pretty}
+.copy .tag{text-transform:uppercase;letter-spacing:.16em;color:var(--coral);font-size:1.1cqw;margin-bottom:1.55cqw}
+.copy .sub{max-width:64cqw;font-size:var(--body-size);line-height:1.35;margin-top:1.65cqw;color:var(--ink-soft)}
+.copy .impact{font-size:1.52cqw;font-weight:560;line-height:1.35;color:var(--coral)}
+.extras{margin-top:2.2cqw}
+.chips{gap:.65cqw}
+.chip{padding:.4cqw .72cqw;border-color:var(--line);border-radius:4em;font-size:1.18cqw}
+.extra-card p{font-size:1.37cqw;line-height:1.43;margin:.9cqw 0 0}
+.stats,.cols{gap:2.1cqw}
+.extra-card{background:transparent;min-width:0;padding:1.35cqw 0;border-top:1px solid var(--line)}
+.extra-card strong{font-size:2.32cqw;font-weight:520;letter-spacing:-.015em}
+.extra-card p{color:var(--ink-soft)}
+.stats .extra-card{border-top:2px solid var(--coral)}
+.stats .stat-value{font-size:5.23cqw;line-height:1.08;font-weight:450;letter-spacing:-.05em;color:var(--coral)}
+.stats .extra-card p{font-size:1.47cqw}
+.slide-links{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.65cqw;margin-top:2cqw}
+.slide-link{display:inline-flex;align-items:center;gap:.48em;padding:.56em .8em;color:var(--text);font-size:1.18cqw;text-decoration:none;border:1px solid var(--line);border-radius:5px;max-width:100%;line-height:1.3}
+.slide-link::after{content:"↗";color:var(--coral);font-weight:520}
+.slide-link:hover{border-color:var(--coral)}
+.slide-link[data-primary=true]{color:#191919;background:var(--coral);border-color:var(--coral);font-weight:650}
+.slide-link[data-primary=true]::after{color:#191919}
+.slide[data-layout=hero] .copy{top:25%;width:46%}
+.slide[data-layout=hero] h1{font-size:8.2cqw;line-height:.98;max-width:38cqw;letter-spacing:-.06em}
+.slide[data-layout=hero] .sub{max-width:38cqw}
+.slide[data-layout=hero] .visual-panel{top:14%;right:0;width:54%;height:72%;background:transparent;border:0;overflow:hidden}
+.slide[data-layout=hero] .visual-panel:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#191919 0%,transparent 25%),linear-gradient(180deg,#191919 1%,transparent 22%,transparent 73%,#191919 100%)}
+.slide[data-layout=hero] .visual-panel img{object-fit:cover;object-position:center 53%}
+.slide[data-layout=definition] .copy{top:21%}
+.slide[data-layout=definition] .flow-diagram{top:62%;height:22%;left:4.8%;width:89.5%}
+.slide[data-layout=definition] .flow-labels{top:-5%;font-size:1.65cqw}
+.slide[data-layout=definition] .flow-path{stroke:var(--coral)}
+.slide[data-layout=definition] .flow-node{fill:var(--coral);stroke-width:2}
+:is(.slide[data-layout=columns],.slide[data-layout=node-detail]) .cols .extra-card{border-top:1px solid var(--coral)}
+.slide[data-layout=node-detail] .copy h1{font-size:5.4cqw}
+.slide[data-layout=node-detail] .copy .sub{max-width:72cqw}
+.slide[data-layout=node-detail] .extra-card p{font-size:1.47cqw}
+.slide[data-layout=funding] .cols .extra-card{border:0;border-left:1px solid var(--coral);padding:0 0 0 1.6cqw}
+.slide[data-layout=funding] .cols .extra-card strong{font-size:4.4cqw;color:var(--coral);line-height:1.14}
+.slide[data-layout=funding] .cols .extra-card p{max-width:35cqw}
+.slide[data-layout=case] .copy{top:21%;width:87%}
+.slide[data-layout=case] h1{font-size:6.5cqw;max-width:83cqw}
+.slide[data-layout=case] .sub{max-width:53cqw}
+:is(.slide[data-layout=case],.slide[data-layout=closing]) .backdrop{left:auto;top:17%;right:0;bottom:auto;width:47%;height:64%;opacity:.28;mask-image:linear-gradient(90deg,transparent,#000 35%,#000 100%)}
+:is(.slide[data-layout=case],.slide[data-layout=closing]) .still-image{object-fit:contain}
+:is(.slide[data-layout=case],.slide[data-layout=closing]) .scrim{display:none}
+:is(.slide[data-layout=editorial],.slide[data-layout=qa]) .copy{top:23%;width:57%}
+:is(.slide[data-layout=editorial],.slide[data-layout=qa]) h1{max-width:57cqw}
+:is(.slide[data-layout=editorial],.slide[data-layout=qa]) .sub{max-width:49cqw}
+:is(.slide[data-layout=editorial],.slide[data-layout=qa]) .visual-panel{right:var(--safe);top:18%;width:29%;height:69%;background:transparent;border:0}
+:is(.slide[data-layout=editorial],.slide[data-layout=qa]) .visual-panel img{object-fit:contain;filter:drop-shadow(0 1cqw 1.5cqw #0008)}
+.slide[data-layout=qa] h1{font-size:7.35cqw}
+.slide[data-layout=closing] .copy{top:22%;width:79%}
+.slide[data-layout=closing] .copy h1{font-size:12.3cqw;letter-spacing:-.06em}
+.slide[data-layout=closing] .sub{color:var(--text)}
+.slide[data-layout=closing] .impact{max-width:45cqw;color:var(--ink-soft)}
+.visual-placeholder{border:1px solid var(--line);border-radius:7px;color:var(--ink-soft);background:var(--bg);z-index:1}
+.slide[data-layout=hero] .visual-placeholder{margin-right:10%}
+.portrait .slide{padding:90px 7% 38px;overflow-y:auto}
+.portrait .slide::after{display:none}
+.portrait .slide .brand{left:7%;top:30px}
+.portrait .slide .brand img{width:99px;max-width:none;max-height:31px}
+.portrait .slide-index{top:35px;right:7%;font-size:10px}
+.portrait .slide[data-layout] .copy{position:relative;inset:auto;width:100%;text-align:left}
+.portrait .slide[data-layout] h1{font-size:clamp(34px,8.4vw,53px);max-width:none;line-height:1.06}
+.portrait .slide[data-layout=node-detail] .copy h1{font-size:clamp(34px,8.4vw,53px)}
+.portrait .slide[data-layout=hero] h1,.portrait .slide[data-layout=closing] h1{font-size:clamp(51px,12.2vw,70px)}
+.portrait .slide[data-layout] .sub{max-width:none;font-size:17px;line-height:1.45;margin-top:14px}
+.portrait .copy .tag{font-size:10.8px;line-height:1.3;margin-bottom:13px}
+.portrait .copy .impact{max-width:none;font-size:15px}
+.portrait .copy .extras{margin-top:19px}
+.portrait .copy .chip{font-size:12px}
+.portrait .stats,.portrait .cols{display:grid;grid-template-columns:1fr;gap:11px}
+.portrait .extra-card{padding:8px 0}
+.portrait .cols .extra-card strong{font-size:22px}
+.portrait .extra-card p,.portrait .stats .extra-card p{font-size:15.5px;margin-top:4px}
+.portrait .slide[data-layout=node-detail] .extra-card p{font-size:15.5px}
+.portrait .stats .stat-value,.portrait .slide[data-layout=funding] .cols .extra-card strong{font-size:34px}
+.portrait .slide[data-layout=funding] .cols .extra-card p{max-width:none}
+.portrait .slide-links{gap:8px;margin-top:17px}
+.portrait a.slide-link{font-size:13px;min-height:40px;padding:.65em .75em}
+.portrait .slide[data-layout] .visual-panel{position:relative;inset:auto;width:100%;height:212px;margin:12px 0 0;border:0;}
+.portrait .slide[data-layout=hero] .visual-panel:after{display:none}
+.portrait .slide[data-layout=hero] .visual-panel img{object-fit:contain}
+.portrait .slide[data-layout=definition] .flow-diagram{position:relative;left:auto;top:auto;width:100%;height:82px;margin:32px 0 4px}
+.portrait .slide[data-layout=definition] .flow-labels{top:-10%;font-size:12px}
+.portrait :is(.slide[data-layout=case],.slide[data-layout=closing]) .backdrop{width:66%;right:0;top:13%;opacity:.15}
+@media(max-width:600px){.controls button{padding:8px 6px}}
+
+</style>
+</head>
+<body>
+  <main id="app" aria-label="Apresentação cinematográfica">
+    <div id="stage" class="stage" tabindex="-1" aria-label="Slide atual"></div>
+    <nav class="controls" aria-label="Controles da apresentação">
+      <button id="previous" title="Anterior (←)" aria-label="Slide anterior">←</button>
+      <span id="counter" aria-live="polite" aria-atomic="true">1 / 6</span>
+      <button id="next" title="Próximo (→ ou espaço)" aria-label="Próximo slide">→</button>
+      <span class="control-separator"></span>
+      <button id="overview-button" title="Visão geral (O)" aria-haspopup="dialog">Índice</button>
+      <button id="motion-button" title="Ligar ou desligar movimento (A)" aria-pressed="true">Movimento</button>
+      <button id="layout-button" title="Alternar enquadramento 16:9 e leitura em tela estreita" aria-pressed="false">Leitura</button>
+      <button id="fullscreen-button" title="Tela cheia (F)" aria-label="Alternar tela cheia">⛶</button>
+    </nav>
+    <div class="progress" role="progressbar" aria-label="Progresso dos slides" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><span id="progress-fill"></span></div>
+  </main>
+  <div id="overview" class="overview" role="dialog" aria-modal="true" aria-labelledby="overview-title" hidden>
+    <header><h2 id="overview-title">Visão geral</h2><button id="close-overview" aria-label="Fechar visão geral">Fechar · Esc</button></header>
+    <div id="overview-grid" class="overview-grid"></div>
+    <p>Selecione uma cena. Setas percorrem o índice; Enter abre; Esc volta.</p>
+  </div>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <noscript>Esta apresentação precisa de JavaScript local habilitado. Todos os arquivos estão no pacote; internet não é necessária.</noscript>
+<script id="deck-data" type="application/json">
+{
+  "title": "Do mapa ao fluxo · Oficina n8n em 4 nós",
+  "approval": {
+    "visual": true,
+    "version": "html-palco-4-nos",
+    "source": "Chat de 10/12/2026: após aprovar a edição nó a nó, Paulo confirmou a proposta 'cria uma cópia do fluxo com os 4 nós e adapta a apresentação pra mostrar essa versão. mantém o fluxo completo intacto como material de apoio.' Mantidos tema Q4 escuro, slide sobre API, assets, navegação e referências. Apenas o bloco prático foi simplificado."
+  },
+  "delivery": {
+    "stage": "final"
+  },
+  "artwork": {
+    "mode": "provided",
+    "source": "Template n8n Q4 2026 Dark fornecido por Paulo; arte editorial do mapa feita para este evento; três stickers vigentes do acervo pessoal autorizado no chat."
+  },
+  "offline": true,
+  "brand": {
+    "name": "n8n",
+    "logo": "assets/n8n-logo.png",
+    "colors": {
+      "background": "#191919",
+      "surface": "#232323",
+      "text": "#F8F8F8",
+      "accent": "#FF8EAF",
+      "accent2": "#E9E9E9"
+    },
+    "safeArea": 6,
+    "fonts": {
+      "headline": "'Zalando Sans', Arial, sans-serif",
+      "body": "'Zalando Sans', Arial, sans-serif",
+      "files": [
+        {
+          "family": "Zalando Sans",
+          "src": "assets/zalando-sans.ttf",
+          "weight": "200 900",
+          "style": "normal"
+        }
+      ]
+    },
+    "imageTreatment": {
+      "saturation": 1,
+      "brightness": 1
+    }
+  },
+  "defaults": {
+    "intensity": "soft",
+    "camera": "none",
+    "entrance": 230
+  },
+  "artPrompts": [
+    {
+      "slide": 1,
+      "asset": "assets/mapa-automacao.png",
+      "required": true,
+      "format": "Imagem de origem, 1536 × 1024, PNG.",
+      "style": "Ilustração do workshop já produzida; rosa, marfim e preto.",
+      "scene": "Mapa conceitual com pinos e nós de automação.",
+      "composition": "À direita da capa, mantendo o mapa legível, sem texto embutido.",
+      "lighting": "Iluminação existente, sem retoque.",
+      "colors": "#191919, #FF8EAF e tons do ativo original.",
+      "restrictions": "Reutilizar a arte; não gerar, não esticar, não apresentar como mapa real."
+    },
+    {
+      "slide": 11,
+      "asset": "assets/bora-automatizar.png",
+      "required": true,
+      "alphaRequired": true,
+      "format": "PNG RGBA canônico, 1145 × 1374.",
+      "style": "Sticker aprovado do acervo pessoal.",
+      "scene": "Bora automatizar!",
+      "composition": "Painel à direita; proporções e folga mantidas.",
+      "lighting": "Arte original sem tratamento.",
+      "colors": "Paleta e tons naturais originais.",
+      "restrictions": "Não redesenhar, recolorir, inverter, cortar lettering ou simular evidência."
+    },
+    {
+      "slide": 16,
+      "asset": "assets/olha-o-log.png",
+      "required": true,
+      "alphaRequired": true,
+      "format": "PNG RGBA canônico, 1145 × 1374.",
+      "style": "Sticker aprovado do acervo pessoal.",
+      "scene": "Olha o log.",
+      "composition": "Painel à direita; proporções e folga mantidas.",
+      "lighting": "Arte original sem tratamento.",
+      "colors": "Paleta e tons naturais originais.",
+      "restrictions": "Não redesenhar, recolorir, inverter, cortar lettering ou simular evidência."
+    },
+    {
+      "slide": 17,
+      "asset": "assets/boa-pergunta.png",
+      "required": true,
+      "alphaRequired": true,
+      "format": "PNG RGBA canônico, 1145 × 1374.",
+      "style": "Sticker aprovado do acervo pessoal.",
+      "scene": "Boa pergunta!",
+      "composition": "Painel à direita; proporções e folga mantidas.",
+      "lighting": "Arte original sem tratamento.",
+      "colors": "Paleta e tons naturais originais.",
+      "restrictions": "Não redesenhar, recolorir, inverter, cortar lettering ou simular evidência."
+    }
+  ],
+  "slides": [
+    {
+      "id": "mapa",
+      "layout": "hero",
+      "tag": "Workshop n8n Porto Alegre",
+      "headline": "Do mapa ao fluxo",
+      "emphasis": "ao fluxo",
+      "sub": "Prospecção com Google Maps na prática",
+      "impact": "Paulo Ferreira · n8n Ambassador",
+      "visual": {
+        "img": "assets/mapa-automacao.png",
+        "label": "Ilustração do workshop",
+        "alt": "Mapa ilustrado com pinos e uma trilha rosa conectando etapas de automação"
+      },
+      "effect": "type",
+      "entrance": 560,
+      "links": [
+        {
+          "label": "Evento no Luma",
+          "url": "https://luma.com/n8n-6ihc",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "fluxo",
+      "layout": "definition",
+      "tag": "O que é o n8n",
+      "headline": "O trabalho vira um fluxo",
+      "emphasis": "um fluxo",
+      "sub": "Cada nó executa uma etapa. Na oficina, vamos de uma consulta no formulário a uma linha por resultado na tabela.",
+      "flow": [
+        "Preencher",
+        "Consultar a API",
+        "Separar",
+        "Gravar"
+      ],
+      "effect": "flow",
+      "entrance": 280,
+      "links": [
+        {
+          "label": "Documentação do n8n",
+          "url": "https://docs.n8n.io/",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "modelo",
+      "layout": "columns",
+      "tag": "Modelo de negócio",
+      "headline": "Cloud ou instalado por você?",
+      "sub": "Uma execução é uma rodada do fluxo, mesmo quando ela passa por vários nós.",
+      "cols": [
+        {
+          "title": "n8n Cloud",
+          "body": "O próprio n8n opera a hospedagem. A assinatura varia com o volume de execuções."
+        },
+        {
+          "title": "Community Edition",
+          "body": "Sem custo de licença para usos permitidos. Hospedagem e manutenção ficam com você."
+        },
+        {
+          "title": "Planos pagos",
+          "body": "Recursos de equipe, controle de acesso e governança conforme o plano."
+        }
+      ],
+      "links": [
+        {
+          "label": "Planos e preços",
+          "url": "https://n8n.io/pricing/",
+          "primary": false
+        },
+        {
+          "label": "Licença Community",
+          "url": "https://support.n8n.io/article/can-i-use-your-license-for-my-use-case",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "conta",
+      "layout": "trial",
+      "tag": "Primeiro acesso",
+      "headline": "Teste o n8n Cloud",
+      "emphasis": "n8n Cloud",
+      "sub": "Abra a página de planos, clique em Start free trial e crie sua instância. Para continuar depois do teste, escolha um plano pago.",
+      "stats": [
+        {
+          "value": "14 dias",
+          "label": "de teste"
+        },
+        {
+          "value": "1.000",
+          "label": "execuções no trial"
+        },
+        {
+          "value": "Sem cartão",
+          "label": "no teste Cloud"
+        }
+      ],
+      "links": [
+        {
+          "label": "Criar conta de teste",
+          "url": "https://app.n8n.cloud/register?planId=starter",
+          "primary": true
+        },
+        {
+          "label": "Perguntas sobre o teste",
+          "url": "https://support.n8n.io/article/how-do-i-cancel-my-trial",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "adocao",
+      "layout": "metrics",
+      "tag": "Mercado · retrospectiva 2026",
+      "headline": "De quem usa a quem escala",
+      "sub": "O n8n combina automação visual, integração de sistemas e IA. Estes são indicadores divulgados pela empresa, não participação de mercado.",
+      "stats": [
+        {
+          "value": "1,7 mi",
+          "label": "pessoas ativas por mês"
+        },
+        {
+          "value": "1.400+",
+          "label": "clientes Enterprise"
+        },
+        {
+          "value": "14 mil+",
+          "label": "templates compartilhados"
+        }
+      ],
+      "links": [
+        {
+          "label": "Retrospectiva oficial de 2026",
+          "url": "https://blog.n8n.io/what-1-7million-builders-taught-us-about-automation-at-work-in-2026/",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "investidores",
+      "layout": "funding",
+      "tag": "Investidores",
+      "headline": "De Accel a SAP",
+      "sub": "Dois movimentos que mostram a aposta na automação de empresas.",
+      "cols": [
+        {
+          "title": "US$ 180 mi",
+          "body": "Série C em 2025. A Accel liderou, com NVentures (NVIDIA), Sequoia e outros investidores."
+        },
+        {
+          "title": "US$ 5,2 bi",
+          "body": "Avaliação anunciada no investimento estratégico da SAP em 2026. A parceria prevê integração ao Joule Studio."
+        }
+      ],
+      "links": [
+        {
+          "label": "Anúncio da Série C",
+          "url": "https://blog.n8n.io/series-c/",
+          "primary": false
+        },
+        {
+          "label": "Investimento da SAP",
+          "url": "https://blog.n8n.io/n8n-sap/",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "novidades",
+      "layout": "columns",
+      "tag": "Novidades do produto",
+      "headline": "O que mudou em 2026",
+      "cols": [
+        {
+          "title": "n8n 3",
+          "body": "Versão estável em dezembro, com foco em segurança e confiabilidade na operação."
+        },
+        {
+          "title": "n8n Assistant",
+          "body": "Ajuda a montar e testar fluxos a partir de uma descrição em linguagem natural."
+        }
+      ],
+      "impact": "O fluxo de hoje funciona sem IA.",
+      "links": [
+        {
+          "label": "Lançamento do n8n 3",
+          "url": "https://blog.n8n.io/n8n-v3-is-here/",
+          "primary": false
+        },
+        {
+          "label": "Conhecer o Assistant",
+          "url": "https://blog.n8n.io/introducing-n8n-assistant/",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "o-que-e-api",
+      "layout": "definition",
+      "tag": "Antes da prática",
+      "headline": "O que é uma API?",
+      "emphasis": "API",
+      "sub": "É um conjunto de regras que permite a um sistema pedir dados ou ações a outro.",
+      "flow": [
+        "n8n pede uma busca",
+        "Places API recebe o pedido",
+        "Google devolve os resultados"
+      ],
+      "effect": "flow",
+      "entrance": 280,
+      "links": [
+        {
+          "label": "Ver a documentação da Places API",
+          "url": "https://developers.google.com/maps/documentation/places/web-service/text-search",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "busca",
+      "layout": "case",
+      "tag": "O caso da oficina",
+      "headline": "Escritórios de contabilidade em Porto Alegre",
+      "emphasis": "em Porto Alegre",
+      "sub": "Digite essa busca em um único campo. Para a demo, o Google devolve só os identificadores dos locais encontrados.",
+      "img": "assets/n8n-pontos-original.png",
+      "effect": "still",
+      "links": [
+        {
+          "label": "Busca de texto na Places API",
+          "url": "https://developers.google.com/maps/documentation/places/web-service/text-search",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "custos",
+      "layout": "columns",
+      "tag": "Antes de abrir a demo",
+      "headline": "O que precisa estar pronto",
+      "sub": "Prepare a credencial e a tabela antes de compartilhar a tela.",
+      "cols": [
+        {
+          "title": "Credencial",
+          "body": "Selecione no n8n a chave de um projeto com a Places API (New) ativa e faturamento configurado."
+        },
+        {
+          "title": "Busca curta",
+          "body": "Pedimos só o identificador de até cinco locais. O custo depende dos campos solicitados."
+        },
+        {
+          "title": "Tabela de demo",
+          "body": "Crie uma tabela separada com uma coluna de texto: place_id."
+        }
+      ],
+      "links": [
+        {
+          "label": "Configurar a Places API",
+          "url": "https://developers.google.com/maps/documentation/places/web-service/get-api-key",
+          "primary": false
+        },
+        {
+          "label": "Tabela de preços do Google",
+          "url": "https://developers.google.com/maps/billing-and-pricing/pricing",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "demo",
+      "layout": "editorial",
+      "tag": "Demonstração ao vivo",
+      "headline": "Da busca à tabela",
+      "emphasis": "à tabela",
+      "sub": "Primeiro: envie a busca e mostre a resposta do Google. Depois: separe os resultados e confira as linhas na tabela.",
+      "chips": [
+        "Formulário",
+        "Google Maps",
+        "Separar",
+        "Salvar"
+      ],
+      "visual": {
+        "img": "assets/bora-automatizar.png",
+        "label": "Sticker do Paulo",
+        "alt": "Paulo Ferreira na figurinha Bora automatizar!"
+      },
+      "links": [
+        {
+          "label": "Abrir n8n Cloud",
+          "url": "https://app.n8n.cloud/",
+          "primary": true
+        },
+        {
+          "label": "Guia de Data Tables",
+          "url": "https://docs.n8n.io/build/work-with-data/data-tables/",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "no-01",
+      "layout": "node-detail",
+      "tag": "1 de 4 · n8n Form Trigger",
+      "headline": "Formulário de busca",
+      "sub": "Um campo, uma frase, um envio.",
+      "cols": [
+        {
+          "title": "Você digita",
+          "body": "Escritórios de contabilidade em Porto Alegre."
+        },
+        {
+          "title": "O que acontece",
+          "body": "O envio aciona o fluxo."
+        },
+        {
+          "title": "O que sai",
+          "body": "A frase que o n8n vai enviar ao Google."
+        }
+      ],
+      "links": [
+        {
+          "label": "Documentação do formulário",
+          "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.formtrigger/",
+          "primary": false
+        }
+      ],
+      "effect": "still"
+    },
+    {
+      "id": "no-02",
+      "layout": "node-detail",
+      "tag": "2 de 4 · HTTP Request",
+      "headline": "Buscar no Google Maps",
+      "sub": "O n8n envia a frase para a API do Google.",
+      "cols": [
+        {
+          "title": "Entra",
+          "body": "A busca que veio do formulário."
+        },
+        {
+          "title": "O n8n pede",
+          "body": "Até cinco resultados e só o identificador de cada local."
+        },
+        {
+          "title": "Volta",
+          "body": "Uma lista de identificadores. Faça uma pausa e mostre a resposta."
+        }
+      ],
+      "links": [
+        {
+          "label": "Documentação da busca de texto",
+          "url": "https://developers.google.com/maps/documentation/places/web-service/text-search",
+          "primary": false
+        }
+      ],
+      "effect": "still"
+    },
+    {
+      "id": "no-03",
+      "layout": "node-detail",
+      "tag": "3 de 4 · Split Out",
+      "headline": "Separar resultados",
+      "sub": "A lista vira um item por local encontrado.",
+      "cols": [
+        {
+          "title": "Antes",
+          "body": "Uma lista com vários resultados."
+        },
+        {
+          "title": "O n8n separa",
+          "body": "Cada resultado ganha seu próprio item."
+        },
+        {
+          "title": "Depois",
+          "body": "A tabela pode receber uma linha por item."
+        }
+      ],
+      "links": [
+        {
+          "label": "Documentação do Split Out",
+          "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.splitout/",
+          "primary": false
+        }
+      ],
+      "effect": "still"
+    },
+    {
+      "id": "no-04",
+      "layout": "node-detail",
+      "tag": "4 de 4 · Data Table",
+      "headline": "Salvar na tabela",
+      "sub": "A tabela recebe uma linha por item, com o identificador do local.",
+      "cols": [
+        {
+          "title": "Entra",
+          "body": "Um item com o identificador do Google."
+        },
+        {
+          "title": "O n8n grava",
+          "body": "Apenas o campo place_id. Sem nome, endereço ou telefone."
+        },
+        {
+          "title": "Conferência",
+          "body": "Abra a tabela de demo e conte as novas linhas."
+        }
+      ],
+      "links": [
+        {
+          "label": "Inserir linhas na Data Table",
+          "url": "https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.datatable/rows/#insert-row",
+          "primary": false
+        },
+        {
+          "label": "Política de armazenamento do Google",
+          "url": "https://developers.google.com/maps/documentation/places/web-service/policies#data-storage-caching-and-scraping",
+          "primary": false
+        }
+      ],
+      "effect": "still"
+    },
+    {
+      "id": "conferencia",
+      "layout": "editorial",
+      "tag": "Conferência do resultado",
+      "headline": "A tabela mostra o que o fluxo fez",
+      "emphasis": "o que o fluxo fez",
+      "sub": "Compare a quantidade de itens separados com a quantidade de novas linhas na tabela. Cada linha deve ter um identificador de local.",
+      "impact": "Nesta demo, repetir a busca pode repetir as linhas.",
+      "visual": {
+        "img": "assets/olha-o-log.png",
+        "label": "Sticker do Paulo",
+        "alt": "Paulo Ferreira na figurinha Olha o log."
+      },
+      "links": [
+        {
+          "label": "Histórico de execuções",
+          "url": "https://docs.n8n.io/workflows/executions/",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "perguntas",
+      "layout": "qa",
+      "tag": "Conversa aberta",
+      "headline": "Perguntas e respostas",
+      "emphasis": "Perguntas",
+      "sub": "Onde você usaria esse fluxo no seu negócio? O que mudaria na sua busca ou nos critérios de seleção?",
+      "visual": {
+        "img": "assets/boa-pergunta.png",
+        "label": "Sticker do Paulo",
+        "alt": "Paulo Ferreira na figurinha Boa pergunta!"
+      },
+      "transition": "cut"
+    },
+    {
+      "id": "obrigado",
+      "layout": "closing",
+      "tag": "Workshop n8n Porto Alegre",
+      "headline": "Obrigado!",
+      "emphasis": "Obrigado!",
+      "sub": "Paulo Ferreira · n8n Ambassador",
+      "impact": "Conte no Luma o que funcionou e o que você gostaria de ver no próximo workshop.",
+      "img": "assets/n8n-pontos-original.png",
+      "effect": "still",
+      "transition": "cut",
+      "links": [
+        {
+          "label": "Avaliar o evento no Luma",
+          "url": "https://luma.com/n8n-6ihc",
+          "primary": true
+        },
+        {
+          "label": "Comunidade do n8n",
+          "url": "https://community.n8n.io/",
+          "primary": false
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+'use strict';
+(async () => {
+  const $ = (s, root = document) => root.querySelector(s);
+  const stage = $('#stage'), app = $('#app'), overview = $('#overview');
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  const noAssets = new URLSearchParams(location.search).has('sem-assets');
+  const masterOnly = new URLSearchParams(location.search).has('mestra');
+  const state = { index: -1, slide: null, motion: true, reduced: mq.matches, overview: false, raf: 0, clock: 0, last: 0, running: false, animations: new Set(), transition: null, layout: null };
+  const RAW=window.DECK || JSON.parse(document.getElementById('deck-data').textContent);
+  const svgNS='http://www.w3.org/2000/svg';
+  const supportsWAAPI=typeof Element.prototype.animate==='function';
+  const DEFAULTS={intensity:'soft',camera:'drift',entrance:650,...RAW.defaults};
+  const cache=new Map();
+  const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n;};
+  const svg=(tag,attrs)=>{const n=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n;};
+  const record=s=>typeof s==='object'&&s?s:{label:String(s??'')};
+  const safeURL=path=>{if(typeof path!=='string'||!path.trim())return '';const p=path.trim();try{const u=new URL(p,location.href);if(u.protocol==='data:')return /^data:image\/(png|jpeg|webp|gif|svg\+xml)[;,]/i.test(p)?p:'';if(['javascript:','vbscript:'].includes(u.protocol))return '';if(['http:','https:'].includes(u.protocol))return RAW.offline===false||u.origin===location.origin?p:'';return ['file:','blob:'].includes(u.protocol)?p:'';}catch{return '';}};
+  const brand=RAW.brand || {};
+  window.BRAND={name:brand.name||'',logo:brand.logo||null,fictional:!!brand.fictional};
+  const root=document.documentElement;
+  const colors={background:'#F8F5EF',surface:'#E9E3D8',text:'#202820',accent:'#754A35',accent2:'#3B6658',...brand.colors};
+  const tokens={background:'bg',surface:'surface',text:'text',accent:'coral',accent2:'aqua'};
+  for(const [key,value] of Object.entries(colors)){if(!tokens[key])continue;if(!/^#[0-9a-f]{6}$/i.test(value))throw new Error('HEX inválido: '+key);root.style.setProperty('--'+tokens[key],value);const rgb=[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));root.style.setProperty('--'+tokens[key]+'-rgb',rgb.join(','));}
+  root.style.colorScheme=(parseInt(colors.background.slice(1,3),16)*.2126+parseInt(colors.background.slice(3,5),16)*.7152+parseInt(colors.background.slice(5,7),16)*.0722)>145?'light':'dark';
+  root.style.setProperty('--font',brand.fonts?.body||'system-ui,Arial,sans-serif');root.style.setProperty('--font-head',brand.fonts?.headline||brand.fonts?.body||'system-ui,Arial,sans-serif');
+  if(Number.isFinite(brand.safeArea))root.style.setProperty('--safe',Math.max(3,Math.min(12,brand.safeArea))+'%');
+  for(const [key,token] of [['saturation','image-saturation'],['brightness','image-brightness']])if(Number.isFinite(brand.imageTreatment?.[key]))root.style.setProperty('--'+token,String(Math.max(.1,Math.min(1.5,brand.imageTreatment[key]))));
+  await Promise.all((brand.fonts?.files||[]).map(async f=>{const src=safeURL(f.src);if(!src)throw new Error('Fonte local inválida: '+f.src);const face=new FontFace(f.family,'url('+JSON.stringify(src)+')',{weight:String(f.weight||'400'),style:f.style||'normal'});document.fonts.add(await face.load());}));
+  const presets={soft:{amp:.65,scale:.65,ms:300},normal:{amp:1,scale:1,ms:400},cinematic:{amp:1.35,scale:1.35,ms:500}};
+  const normalize=(source,i)=>{
+    const s={...source};if(typeof s.headline!=='string'||!s.headline.trim())throw new Error('Slide '+(i+1)+': headline obrigatória');
+    s.intensity=s.intensity??DEFAULTS.intensity;if(!presets[s.intensity])throw new Error('Intensidade inválida: '+s.intensity);const p=presets[s.intensity];
+    const camera=s.camera??DEFAULTS.camera;
+    s.camera=typeof camera==='string'?{type:camera}:typeof camera==='object'&&camera?{...camera,type:camera.type||(camera.min!=null||camera.max!=null?'zoom':'drift')}:{type:'none'};
+    if(!['drift','zoom','none'].includes(s.camera.type))throw new Error('Câmera inválida');
+    s.camera={period:28,x:.3*p.amp,y:.12*p.amp,min:1.02,max:1.02+.03*p.scale,...s.camera};
+    s.effect=s.effect||(s.layers?'parallax':s.img&&s.camera.type!=='none'?'camera':'still');
+    if(!['camera','parallax','type','stack','flow','still'].includes(s.effect))throw new Error('Efeito não integrado: '+s.effect);
+    const tr=typeof s.transition==='string'?{type:s.transition}:s.transition||{};
+    s.transition={type:tr.type||'dissolve',enter:tr.enter??tr.duration??((window.SLIDES||RAW.slides)[i-1]?.transition?.exit)??p.ms,exit:tr.exit};
+    if(!['dissolve','cut'].includes(s.transition.type))throw new Error('Transição não integrada');
+    s.entrance=s.entrance??DEFAULTS.entrance;s.entranceMotion=s.entranceMotion||(s.effect==='still'?'fade':'rise');
+    s.motion=Object.fromEntries(['back','mid','front'].map((k,j)=>[k,{x:[.2,.45,.8][j]*p.amp,y:[.08,.16,.28][j]*p.amp,period:[28,24,20][j],...(s.motion?.[k]||{})}]));
+    for(const v of [s.camera,...Object.values(s.motion)])if(!Number.isFinite(v.period)||v.period<=0)throw new Error('Período deve ser positivo');
+    if(!Number.isFinite(s.entrance)||s.entrance<0||s.entrance>3000)throw new Error('Entrada inválida');
+    if(!Number.isFinite(s.transition.enter)||s.transition.enter<0||s.transition.enter>3000)throw new Error('Transição inválida');
+    if(!Number.isFinite(s.camera.min)||!Number.isFinite(s.camera.max)||s.camera.min<=0||s.camera.max<s.camera.min)throw new Error('Escala de câmera inválida');
+    for(const v of [s.camera,...Object.values(s.motion)])for(const k of ['x','y'])if(!Number.isFinite(v[k])||Math.abs(v[k])>3)throw new Error('Amplitude excede o limite de 3%');
+    for(const k of ['chips','flow','cols','stats','modules'])if(s[k]!=null&&!Array.isArray(s[k]))throw new Error('Campo '+k+' deve ser array');
+    return s;
+  };
+  const input=window.SLIDES||RAW.slides;if(!Array.isArray(input)||!input.length)throw new Error('SLIDES deve ser array não vazio');
+  const slides=input.map(normalize);window.SLIDES=slides;
+  function notify(text) { const n = $('#notice'); n.textContent = text; n.hidden = false; clearTimeout(notify.timer); notify.timer = setTimeout(() => n.hidden = true, 3500); }
+  function fallbackLabel(slide, paths, message = 'Visual temporário · imagem ausente ou não carregada') {
+    let n = $('.temporary', slide);
+    if (!n) { n = node('aside','temporary'); slide.append(n); }
+    n.replaceChildren(node('b',null,message), node('div',null,paths.filter(Boolean).map(p => p.split('/').pop()).join(' · ')));
+  }
+  function loadImage(path){const src=safeURL(path);if(!src||noAssets)return Promise.resolve(null);let pending=cache.get(src);if(!pending){pending=new Promise(resolve=>{const img=new Image();img.alt='';img.draggable=false;img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=src;});cache.set(src,pending);}return pending.then(img=>img?img.cloneNode():null);}
+  function inferredLayers(s) {
+    const path = s.img || 'slide-02.png';
+    const base = path.replace(/\.[^/.]+$/, '');
+    return { back: base + '-bg.png', mid: base + '-mid.png', front: base + '-fg.png', ...(s.layers || {}) };
+  }
+  function makeLayer(kind,placeholder){const n=node('div','layer layer-'+kind);n.dataset.plane=kind;const drawing=svg('svg',{viewBox:'0 0 1600 900',preserveAspectRatio:'none',class:'demo-geometry'});
+    if(kind==='back'){drawing.append(svg('rect',{x:0,y:0,width:1600,height:900,class:'surface'}),svg('path',{d:'M650 0L1250 0L1600 900L950 900Z',class:'accent'}));}
+    else if(kind==='mid')drawing.append(svg('path',{d:'M820 140H1340V700H820Z',class:'line'}));
+    else drawing.append(svg('path',{d:'M1430 0H1600V900H1430Z',class:'accent'}));
+    n.append(drawing);return n;}
+  function makeBackground(slide,s) {
+    const back = node('div','backdrop'); back.setAttribute('aria-hidden','true'); slide.append(back);
+    if (s.aurora) back.append(node('div','aurora'));
+    if (s.effect === 'parallax') {
+      const paths = inferredLayers(s);
+      const planes = ['back','mid','front'].map((key,i) => { const l = makeLayer(key); back.append(l); return l; });
+      slide._ambient = masterOnly ? null : planes; fallbackLabel(slide,[paths.back,paths.mid,paths.front]);
+      Promise.all([masterOnly ? null : loadImage(paths.back),masterOnly ? null : loadImage(paths.mid),masterOnly ? null : loadImage(paths.front),loadImage(s.img)]).then(images => {
+        if (images.slice(0,3).every(Boolean)) {
+          planes.forEach((p,i) => { p.style.backgroundImage = 'none'; p.replaceChildren(images[i]); });
+          $('.temporary',slide)?.remove(); slide.dataset.assets = 'cinematic-layers';
+        } else if (images[3]) {
+          // Complete scene wins over an incoherent mixture of partial cinematic layers.
+          planes.forEach((p,i) => { p.style.backgroundImage = 'none'; p.replaceChildren(); if (i === 0) p.append(images[3]); });
+          fallbackLabel(slide,masterOnly ? [s.img] : [paths.back,paths.mid,paths.front],masterOnly ? 'Cena-mestra estática · modo de fidelidade' : 'Imagem única · camadas incompletas');
+          slide.dataset.assets = 'flat-fallback';
+        } else slide.dataset.assets = 'temporary';
+      });
+    } else if (s.img || s.effect === 'camera') {
+      const plane = makeLayer('back'); back.append(plane);
+      if (s.effect === 'camera' && s.camera.type!=='none'){slide._ambient=[plane];plane.style.setProperty('--camera-origin',s.camera.origin||'50% 50%');}
+      fallbackLabel(slide,[s.img]);
+      loadImage(s.img).then(img => { if (img) { plane.style.backgroundImage = 'none'; plane.replaceChildren(img); $('.temporary',slide)?.remove(); slide.dataset.assets = 'cinematic'; } else slide.dataset.assets = 'temporary'; });
+    }
+    slide.append(node('div','scrim'));
+  }
+  function makeHeadline(s) {
+    const h = node('h1');
+    if (s.effect === 'type') {
+      h.setAttribute('aria-label',s.headline || '');
+      const words = String(s.headline || '').split(' ');
+      let offset = 0; const start = s.emphasis ? s.headline.indexOf(s.emphasis) : -1; const end=start+(s.emphasis?.length||0);
+      words.forEach((word,i) => {
+        const mask = node('span','word-mask'), span = node('span','word',word);
+        if (start >= 0 && offset >= start && offset < end) span.classList.add('emphasis');
+        mask.setAttribute('aria-hidden','true'); mask.append(span); h.append(mask);
+        if (i < words.length-1) h.append(document.createTextNode(' ')); offset += word.length+1;
+      });
+    } else if (s.emphasis && String(s.headline).includes(s.emphasis)) {
+      const at = s.headline.indexOf(s.emphasis); h.append(document.createTextNode(s.headline.slice(0,at)),node('span','emphasis',s.emphasis),document.createTextNode(s.headline.slice(at+s.emphasis.length)));
+    } else h.textContent = s.headline || '';
+    return h;
+  }
+  function makeStack(slide,s) {
+    const stack = node('div','stack'), plates = node('div','stack-plates'); plates.setAttribute('aria-hidden','true');
+    ['image','scrim','text'].forEach(name => plates.append(node('div','plate plate-'+name)));
+    const labels = node('div','stack-labels'); (s.stackLabels || ['Imagem','Contraste','Texto']).forEach(t => labels.append(node('span',null,t)));
+    stack.append(plates,labels); slide.append(stack);
+    fallbackLabel(slide,[s.stackImage],'Maquete CSS · visual temporário');
+    slide._loadStack=()=>loadImage(s.stackImage).then(img => { if (img) { $('.plate-image',slide).style.backgroundImage = `url("${img.src}")`; $('.temporary',slide)?.remove(); } });
+  }
+  function makeFlow(slide,items) {
+    if (!Array.isArray(items) || !items.length) return;
+    const holder = node('div','flow-diagram'), drawing = svg('svg',{viewBox:'0 0 1200 150',preserveAspectRatio:'xMidYMid meet','aria-hidden':'true'});
+    const labels = node('div','flow-labels'); labels.style.setProperty('--count',items.length);
+    const step = 1200/items.length;
+    items.forEach((item,i) => {
+      const x = step*(i+.5); labels.append(node('span',null,record(item).label ?? record(item).title ?? ''));
+      if (i < items.length-1) drawing.append(svg('path',{d:`M ${x+20} 90 L ${x+step-20} 90`,class:'flow-path',pathLength:1}));
+      drawing.append(svg('circle',{cx:x,cy:90,r:12,class:'flow-node'}));
+    });
+    holder.append(drawing,labels); slide.append(holder);
+  }
+  function makeExtras(slide,copy,s) {
+    const extras = node('div','extras');
+    if (s.impact) extras.append(node('strong','impact',s.impact));
+    if (s.finalsub) extras.append(node('p','finalsub',s.finalsub));
+    if (Array.isArray(s.chips)) { const row = node('div','chips'); s.chips.forEach(x=>row.append(node('span','chip',record(x).label ?? record(x).text))); extras.append(row); }
+    for (const field of ['cols','stats','modules']) {
+      if (!Array.isArray(s[field])) continue;
+      const row = node('div',field);
+      s[field].forEach(item => {
+        const x = record(item), card = node('div','extra-card');
+        card.append(node('strong',field === 'stats' ? 'stat-value' : '',field === 'stats' ? x.value ?? '' : x.title ?? x.label ?? ''));
+        const body = field === 'stats' ? x.label : x.body ?? x.text ?? x.sub;
+        if (body) card.append(node('p',null,body));
+        if (Array.isArray(x.items)) { const ul=node('ul');x.items.forEach(t=>ul.append(node('li',null,t)));card.append(ul); }
+        row.append(card);
+      }); extras.append(row);
+    }
+    if (extras.childNodes.length) copy.append(extras);
+    if (s.qr) {
+      const q = typeof s.qr === 'string' ? { img:s.qr } : s.qr;
+      const box=node('aside','qr'), label=s.qrLabel || q.label || 'QR';
+      const image=node('img'); image.alt=label; const src=safeURL(q.img || q.src);
+      if(src) { image.src=src; image.onerror=()=>{image.remove();box.prepend(node('span',null,'QR indisponível'));};box.append(image); }
+      const href=safeURL(q.href); if(href) {const a=node('a',null,label);a.href=href;box.append(a);}else box.append(node('p',null,label));
+      slide.append(box);
+    }
+  }
+  function render(s,i) {
+    const align=['left','right','center','bottom'].includes(s.align)?s.align:'left';
+    const slide=node('section',`slide align-${align} effect-${s.effect || 'still'}`);
+    slide.dataset.layout=s.layout || '';slide.dataset.index=i; slide.dataset.effect=s.effect || 'still'; slide.dataset.intensity=s.intensity || 'soft'; slide.setAttribute('role','group'); slide.setAttribute('aria-roledescription','slide'); slide.setAttribute('aria-label',`${i+1} de ${slides.length}: ${s.headline || ''}`); slide.hidden=true; slide.inert=true;
+    // Fundo pesado preparado apenas na primeira ativação.
+    const brand=node('div','brand',window.BRAND?.name || ''); slide.append(brand);
+    if(window.BRAND?.logo) loadImage(window.BRAND.logo).then(img=>{if(img){img.alt=window.BRAND.name;brand.replaceChildren(img);}});
+    const copy=node('div','copy'); if(s.tag) copy.append(node('p','tag',s.tag));
+    copy.append(makeHeadline(s)); if(s.sub) copy.append(node('p','sub',s.sub));
+    makeExtras(slide,copy,s); slide.append(copy);
+    if(s.visual){
+      slide.classList.add('has-visual');const box=node('aside','visual-panel');box.setAttribute('aria-label',s.visual.label||'Imagem editorial');
+      const missing=()=>{box.replaceChildren(node('p','visual-placeholder',(s.visual.label||'Imagem editorial')+' — placeholder'+(s.visual.img?' · '+s.visual.img:'')));box.dataset.state='placeholder';};
+      missing();slide.append(box);slide._loadPanel=()=>loadImage(s.visual.img).then(img=>{if(img){img.alt=s.visual.alt||s.visual.label||'';if(s.visual.objectPosition)img.style.objectPosition=s.visual.objectPosition;box.replaceChildren(img);box.dataset.state='loaded';}});
+    }
+    if(s.effect==='stack') makeStack(slide,s);
+    if(s.flow) makeFlow(slide,s.flow);
+    slide._data=s; return slide;
+  }
+  const scenes=slides.map(render); stage.append(...scenes);
+  function animate(el,frames,options) {
+    if(!supportsWAAPI || state.reduced || !state.motion) return null;
+    const a=el.animate(frames,{easing:'cubic-bezier(.2,.65,.25,1)',fill:'both',...options}); state.animations.add(a);
+    a.finished.then(()=>{ a.cancel();state.animations.delete(a); }).catch(()=>state.animations.delete(a));
+    return a;
+  }
+  function finishAnimations() {
+    for(const a of state.animations) { a.cancel(); } state.animations.clear();
+  }
+  function enter(slide) {
+    const s=slide._data, duration=s.entrance; if(!duration)return;
+    if(s.effect==='type') {
+      const words=[...slide.querySelectorAll('.word')], stagger=Math.min(35,Math.max(0,(duration-120)/Math.max(1,words.length-1))), single=Math.max(1,duration-stagger*(words.length-1));
+      words.forEach((w,i)=>animate(w,[{opacity:0,transform:'translateY(85%)'},{opacity:1,transform:'none'}],{duration:single,delay:i*stagger}));
+      animate($('.sub',slide),[{opacity:0},{opacity:1}],{duration:Math.min(450,duration),delay:Math.max(0,duration-450)});
+    } else animate($('.copy',slide),[{opacity:0,transform:s.entranceMotion==='fade'?'none':'translateY(10px)'},{opacity:1,transform:'none'}],{duration});
+    if(s.effect==='stack') slide.querySelectorAll('.plate').forEach(p=>{
+      const end=getComputedStyle(p).transform;
+      animate(p,[{transform:'translate3d(0,0,0) rotateY(-24deg) rotateX(7deg)'},{transform:end}],{duration:800});
+    });
+    if(s.flow) slide.querySelectorAll('.flow-path').forEach((p,i)=>animate(p,[{strokeDasharray:'1',strokeDashoffset:1},{strokeDasharray:'1',strokeDashoffset:0}],{duration:550,delay:duration+i*550}));
+  }
+  const canRun=()=>state.motion && !state.reduced && !state.overview && !document.hidden;
+  function stopAmbient() { cancelAnimationFrame(state.raf);state.raf=0;state.last=0;state.running=false; }
+  function paintAmbient() {
+    const slide=state.slide;if(!slide?._ambient)return;
+    const s=slide._data,t=state.clock;
+    if(s.effect==='camera') {
+      const c=s.camera,phase=t*2*Math.PI/c.period;
+      if(c.type==='drift')slide._ambient[0].style.transform=`translate(${c.x*Math.sin(phase)}%,${c.y*(Math.cos(phase)-1)*.5}%)`;
+      else {const scale=c.min+(c.max-c.min)*(.5-.5*Math.cos(phase));slide._ambient[0].style.transform=`scale(${scale})`;}
+    } else {
+      ['back','mid','front'].forEach((key,i)=>{
+        const m=s.motion?.[key] || {x:[.2,.45,.8][i],y:[.08,.16,.28][i],period:[28,24,20][i]};
+        // Percentage translations are relative to the overdraw plane; amplitudes remain below its 6% border.
+        const phase=t*2*Math.PI/m.period;
+        const x=m.x*Math.sin(phase),y=m.y*(Math.cos(phase)-1)*.5;
+        slide._ambient[i].style.transform=`translate(${x.toFixed(5)}%,${y.toFixed(5)}%)`;
+      });
+    }
+  }
+  function frame(now) {
+    if(!canRun() || !state.slide?._ambient) { stopAmbient();return; }
+    if(state.last) state.clock+=Math.min((now-state.last)/1000,.1);
+    state.last=now;paintAmbient();state.raf=requestAnimationFrame(frame);
+  }
+  function syncMotion() {
+    const allowed=canRun(); if(state.transition){if(allowed)state.transition.play();else state.transition.pause();}
+    $('#motion-button').setAttribute('aria-pressed',String(state.motion && !state.reduced));
+    $('#motion-button').textContent=state.reduced?'Mov. reduzido':state.motion?'Movimento':'Mov. parado';
+    if(!allowed) stopAmbient();
+    else if(state.slide?._ambient && !state.running) {state.running=true;state.last=0;state.raf=requestAnimationFrame(frame);}
+    for(const a of state.animations) { if(allowed) a.play(); else if(state.reduced || !state.motion) a.cancel(); else a.pause(); }
+  }
+  function updateControls() {
+    $('#counter').textContent=`${state.index+1} / ${slides.length}`;
+    $('#previous').disabled=state.index===0;$('#next').disabled=state.index===slides.length-1;
+    $('#progress-fill').style.width=((state.index+1)/slides.length*100)+'%';
+    const p=$('.progress');p.setAttribute('aria-valuemax',slides.length);p.setAttribute('aria-valuenow',state.index+1);
+    document.title=`${state.index+1}/${slides.length} · ${slides[state.index].headline}${window.BRAND.name?' — '+window.BRAND.name:''}`;
+  }
+  function go(index,initial=false) {
+    const next=Math.max(0,Math.min(slides.length-1,Math.trunc(Number(index))));
+    if(!Number.isFinite(next) || next===state.index)return;
+    const previous=state.slide;
+    state.transition?.cancel();state.transition=null;stopAmbient();finishAnimations();
+    scenes.forEach(s=>{s.hidden=true;s.inert=true;s.style.opacity='';s.style.zIndex='';s.classList.remove('departing');s.removeAttribute('aria-hidden');});
+    state.index=next;state.slide=scenes[next];state.clock=0;state.last=0;
+    const current=state.slide;if(!current._prepared){makeBackground(current,current._data);current._loadStack?.();current._loadPanel?.();current._prepared=true;}current.hidden=false;current.inert=false;
+    paintAmbient();updateControls();
+    // Crossfade backgrounds; remove outgoing copy before revealing incoming copy.
+    // The incoming opaque scene fades over the frozen outgoing scene.
+    if(supportsWAAPI && !state.reduced && state.motion && current._data.transition.type!=='cut' && current._data.transition.enter>0) {
+      if(previous){previous.hidden=false;previous.inert=true;previous.classList.add('departing');previous.setAttribute('aria-hidden','true');previous.style.zIndex='0';}
+      current.style.zIndex='1';
+      state.transition=current.animate([{opacity:0},{opacity:1}],{duration:slides[next].transition.enter,easing:'ease-out'});
+      state.transition.finished.then(()=>{if(previous && previous!==state.slide)previous.hidden=true;state.transition=null;}).catch(()=>{});
+    }
+    enter(current);syncMotion();
+    try{history.replaceState(null,'',`#slide-${next+1}`);}catch{}
+  }
+  function closeOverview(focus=true) {
+    overview.hidden=true;state.overview=false;app.inert=false;syncMotion();if(focus)$('#overview-button').focus();
+  }
+  function openOverview() {
+    state.overview=true;app.inert=true;overview.hidden=false;syncMotion();
+    const cards=[...$('#overview-grid').children];cards.forEach((c,i)=>{c.setAttribute('aria-current',String(i===state.index));c._loadPreview?.();});cards[state.index].focus();
+  }
+  const grid=$('#overview-grid');
+  slides.forEach((s,i)=>{
+    const button=node('button','overview-card'),preview=node('span','overview-preview',String(i+1).padStart(2,'0'));
+    button.append(preview,node('strong',null,s.headline));button.setAttribute('aria-label',`Abrir slide ${i+1}: ${s.headline}`);
+    button._loadPreview=()=>{if(s.img)loadImage(s.img).then(img=>{if(img)preview.replaceChildren(img);});};
+    button.onclick=()=>{closeOverview(false);go(i);stage.focus();};grid.append(button);
+  });
+  function settleTransition(){state.transition?.cancel();state.transition=null;scenes.forEach(s=>{if(s!==state.slide)s.hidden=true;});}
+  function toggleMotion(){state.motion=!state.motion;if(!state.motion){finishAnimations();settleTransition();}syncMotion();if(state.reduced)notify('Redução de movimento do sistema permanece respeitada.');}
+  async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else notify('Tela cheia indisponível. Use a apresentação na janela.');}catch{notify('O navegador não permitiu tela cheia. A navegação continua disponível.');}finally{if(!state.overview)stage.focus();}}
+  function layout(){const portrait=state.layout ?? (innerWidth/innerHeight<1.1);document.body.classList.toggle('portrait',portrait);$('#layout-button').setAttribute('aria-pressed',String(portrait));$('#layout-button').textContent=portrait?'16:9':'Leitura';}
+  $('#previous').onclick=()=>go(state.index-1);$('#next').onclick=()=>go(state.index+1);
+  $('#overview-button').onclick=openOverview;$('#close-overview').onclick=()=>closeOverview();
+  $('#motion-button').onclick=toggleMotion;$('#fullscreen-button').onclick=fullscreen;
+  $('#layout-button').onclick=()=>{state.layout=!document.body.classList.contains('portrait');layout();};
+  document.addEventListener('keydown',e=>{
+    if(state.overview){
+      if(e.key==='Escape'){e.preventDefault();closeOverview();return;}
+      const focusables=[...overview.querySelectorAll('button')],at=focusables.indexOf(document.activeElement);
+      if(e.key==='Tab'){if(e.shiftKey && at===0){e.preventDefault();focusables.at(-1).focus();}else if(!e.shiftKey && at===focusables.length-1){e.preventDefault();focusables[0].focus();}return;}
+      const cards=[...grid.children],ci=cards.indexOf(document.activeElement);
+      if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)){
+        e.preventDefault();let target=e.key==='Home'?0:e.key==='End'?cards.length-1:Math.max(0,Math.min(cards.length-1,ci+(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1)));cards[target].focus();
+      }return;
+    }
+    if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+    if(e.key===' ' && e.target.closest('button,a'))return;
+    const key=e.key.toLowerCase();
+    if(['arrowright','arrowdown',' ','pagedown'].includes(key)){e.preventDefault();if(!e.repeat)go(state.index+1);}
+    else if(['arrowleft','arrowup','pageup'].includes(key)){e.preventDefault();if(!e.repeat)go(state.index-1);}
+    else if(key==='home'){e.preventDefault();go(0);}else if(key==='end'){e.preventDefault();go(slides.length-1);}
+    else if(key==='a' && !e.repeat)toggleMotion();else if(key==='o')openOverview();else if(key==='f')fullscreen();
+  });
+  let gesture=null;
+  stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.target.closest('button,a'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY};});
+  stage.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.4)go(state.index+(dx<0?1:-1));});
+  stage.addEventListener('pointercancel',()=>gesture=null);
+  document.addEventListener('visibilitychange',syncMotion);
+  const reduction=()=>{state.reduced=mq.matches;if(state.reduced){finishAnimations();settleTransition();state.clock=0;paintAmbient();}syncMotion();};
+  if(mq.addEventListener)mq.addEventListener('change',reduction);else mq.addListener(reduction);
+  addEventListener('resize',layout);
+  addEventListener('pagehide',()=>{stopAmbient();finishAnimations();state.transition?.cancel();});
+  layout();const hash=/^#slide-(\d+)$/.exec(location.hash);go(hash?Number(hash[1])-1:0,true);
+  // Read-only diagnostics + explicit navigation hooks for local QA and future integrations.
+  window.CINEMA={go,render,diagnostics:()=>({index:state.index,motion:state.motion,reduced:state.reduced,noAssets,ambientRunning:state.running,clock:state.clock,animations:state.animations.size,activeScenes:scenes.filter(s=>!s.hidden).length,assets:state.slide.dataset.assets || 'native',camera:state.slide._data.camera.type,intensity:state.slide._data.intensity,cacheEntries:cache.size,portrait:document.body.classList.contains('portrait')})};
+})().catch(error=>{const app=document.getElementById('stage');app.replaceChildren();const p=document.createElement('p');p.setAttribute('role','alert');p.style.cssText='padding:8%;font:24px system-ui';p.textContent='Configuração inválida: '+error.message;app.append(p);console.error(error);});
+
+</script>
+<script id="links-do-workshop">
+(() => {
+  "use strict";
+  const raw = JSON.parse(document.getElementById("deck-data").textContent);
+  const stage = document.getElementById("stage");
+  document.title = raw.title;
+  const allow = new Set(["docs.n8n.io","blog.n8n.io","n8n.io","support.n8n.io","app.n8n.cloud","luma.com","developers.google.com","community.n8n.io"]);
+  const init = () => {
+    const scenes = stage.querySelectorAll("section.slide");
+    if (scenes.length !== raw.slides.length) return false;
+    scenes.forEach((scene, i) => {
+      if (scene.dataset.linksReady === "true") return;
+      const no = document.createElement("span");
+      no.className = "slide-index";
+      no.setAttribute("aria-hidden","true");
+      no.textContent = String(i + 1).padStart(2,"0") + " / " + String(raw.slides.length).padStart(2,"0");
+      scene.append(no);
+      const links = raw.slides[i].links || [];
+      if (links.length) {
+        const group = document.createElement("div");
+        group.className = "slide-links";
+        group.setAttribute("role","group");
+        group.setAttribute("aria-label","Links e fontes deste slide");
+        for (const entry of links) {
+          const url = new URL(entry.url);
+          if (url.protocol !== "https:" || url.username || url.password || url.port || !allow.has(url.hostname)) throw Error("Link de consulta não autorizado: " + entry.label);
+          const a = document.createElement("a");
+          a.className = "slide-link";
+          a.textContent = entry.label;
+          a.href = url.href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          if (entry.primary) a.dataset.primary = "true";
+          group.append(a);
+        }
+        scene.querySelector(".copy").append(group);
+      }
+      scene.dataset.linksReady = "true";
+    });
+    return true;
+  };
+  if (!init()) {
+    const obs = new MutationObserver(() => { if (init()) obs.disconnect(); });
+    obs.observe(stage,{childList:true});
+  }
+})();
+
+</script>
+</body>
+</html>

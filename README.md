@@ -1,46 +1,24 @@
-# Astro Starter Kit: Basics
+﻿# Do mapa ao fluxo · n8n Porto Alegre
 
-```sh
-npm create astro@latest -- --template basics
-```
+Site estático em Astro para os alunos do workshop de 10 de dezembro de 2026. Reúne os três workflows, cinco prompts, as apresentações e os links da comunidade.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Rodar localmente
 
-## 🚀 Project Structure
+Com Node.js 22.23.4 ou superior, execute na pasta do projeto:
 
-Inside of your Astro project, you'll see the following folders and files:
+~~~sh
+npm ci
+npm run dev -- --background
+~~~
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+Abra [localhost:4321](http://localhost:4321). Para parar, use `npm run astro -- dev stop`.
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Material do workshop
 
-## 🧞 Commands
+O texto do site fica em `src/data/`. Os downloads já preparados ficam em `public/downloads/fluxos/`, com hashes no manifesto. Se os exports mudarem, atualize as cópias públicas com `node scripts/preparar-fluxos.mjs "caminho-da-pasta-dos-originais"`. Mantenha os originais fora do repositório e use dados fictícios para testar o CRM.
 
-All commands are run from the root of the project, from a terminal:
+## GitHub Pages
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+O [workflow do GitHub Pages](.github/workflows/pages.yml) gera e publica `dist/` a cada atualização da branch `main`. O site fica em [ferreiraphs.github.io/maps-n8n/](https://ferreiraphs.github.io/maps-n8n/).
 
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+O workflow obtém o caminho do Pages para que os links, as fontes e as imagens funcionem dentro da subpasta do repositório. O servidor de desenvolvimento continua usando `/` por padrão.

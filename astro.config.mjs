@@ -2,4 +2,8 @@
 import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
-export default defineConfig({});
+export default defineConfig({
+  site: process.env.PAGES_ORIGIN || undefined,
+  base: process.env.PAGES_BASE || '/',
+  devToolbar: { enabled: false },
+});

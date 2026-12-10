@@ -1,11 +1,120 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import { caminho } from '../data/caminho';
+import Base from '../layouts/Base.astro';
+import FlowStrip from '../components/FlowStrip.astro';
+import { Image } from 'astro:assets';
+import mapa from '../assets/mapa-automacao.png';
+import boraAutomatizar from '../assets/figurinhas/31-sticker-bora-automatizar.png';
+import { fluxos } from '../data/fluxos';
+import { site } from '../data/site';
 ---
+<Base titulo="Do mapa ao fluxo" descricao="Fluxos, prompts e materiais para aprender n8n com a comunidade de Porto Alegre.">
+  <section slot="abertura" class="hero container">
+    <div class="hero-copy stack-lg">
+      <p class="small hero-label">Workshop n8n Porto Alegre</p>
+      <h1>Do mapa<br /><span>ao fluxo.</span></h1>
+      <p class="lead">Aprenda a transformar uma busca no Google Maps em uma automação no n8n.</p>
+      <p class="small muted"><time datetime="2026-12-10">{site.evento.data}</time>. {site.evento.formato}.</p>
+      <div class="actions"><a class="btn" href={caminho('/fluxos/')}>Explorar os fluxos</a><a class="btn secondary" href={caminho('/prompts/')}>Ver prompts</a></div>
+    </div>
+    <figure class="hero-map">
+      <Image
+        src={mapa}
+        alt="Mapa com marcadores ligados a ícones de busca, filtro e conexão"
+        widths={[480, 768, 1200]}
+        width={1200}
+        sizes="(max-width: 48rem) calc(100vw - 2rem), 580px"
+        format="webp"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+  </section>
+  <section class="section"><div class="container stack-lg"><p class="eyebrow">MÃO NA MASSA</p><h2>Comece com quatro nós.</h2><p class="lead">Do formulário à tabela: veja o caminho da prática e entenda o papel de cada peça.</p><FlowStrip nos={fluxos[0].nos} rotulo="Os quatro nós da prática" conectado /><a href={caminho('/fluxos/prospeccao-4-nos/')}>Conhecer o fluxo da prática →</a></div></section>
+  <section class="section"><div class="container stack-lg"><p class="eyebrow">02 / BIBLIOTECA</p><h2>Três fluxos. Muitas ideias.</h2><div class="flow-list">{fluxos.map(f => <a class="flow-row" href={caminho(`/fluxos/${f.slug}/`)}><span class="flow-number">0{f.ordem}</span><span><strong>{f.nome}</strong><small>{f.resumo}</small></span><span aria-hidden="true">↗</span></a>)}</div></div></section>
+  <section class="section"><div class="container split"><div class="stack-lg"><p class="eyebrow">03 / CRIE COM IA</p><h2>Uma boa ideia começa com um bom prompt.</h2><p class="lead">Use as instruções para criar ou entender os fluxos com seu agente de IA.</p><a class="btn secondary" href={caminho('/prompts/')}>Explorar prompts ↗</a></div><div class="quote-panel"><span>›_</span><p>“Crie no n8n um workflow...”</p><small>Copie, adapte e experimente.</small></div></div></section>
+  <section class="section">
+    <div class="container split community">
+      <div class="stack-lg">
+        <p class="small hero-label">Comunidade</p>
+        <h2>Aprender fica melhor junto.</h2>
+        <p class="lead">A comunidade n8n Porto Alegre reúne pessoas curiosas para trocar ideias, construir e compartilhar automações.</p>
+        <div class="actions">
+          <a class="btn" href={caminho('/comunidade/')}>Conheça a comunidade</a>
+          <a class="btn secondary" href={site.evento.luma}>Ver o evento</a>
+        </div>
+      </div>
+      <Image
+        class="community-sticker"
+        src={boraAutomatizar}
+        alt="Figurinha de Paulo Ferreira com a frase Bora automatizar!"
+        widths={[360, 640]}
+        width={640}
+        sizes="(max-width: 48rem) 260px, 300px"
+        format="webp"
+      />
+    </div>
+  </section>
+</Base>
 
-<Layout>
-	<Welcome />
-</Layout>
+<style>
+  .hero {
+    position: relative;
+    min-height: max(38rem, calc(100svh - 4.25rem));
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+    align-items: center;
+    padding-block: var(--space-6);
+  }
+
+  .hero h1 {
+    font-size: clamp(3.85rem, 8.4vw, 7.65rem);
+  }
+
+  .hero h1 span,
+  .hero-label {
+    color: var(--pink);
+  }
+
+  .hero-map {
+    margin: 0;
+    overflow: clip;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .hero-map img {
+    width: 100%;
+  }
+
+  .community {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+
+  .community-sticker {
+    justify-self: center;
+    width: min(100%, 19rem);
+  }
+
+  @media (max-width: 48rem) {
+    .hero,
+    .community {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero {
+      min-height: auto;
+      padding-block: clamp(2rem, 8vw, 4rem);
+    }
+
+    .hero .actions {
+      gap: var(--space-1);
+    }
+
+    .community-sticker {
+      width: min(100%, 16rem);
+    }
+  }
+</style>

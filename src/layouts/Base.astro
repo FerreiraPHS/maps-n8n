@@ -1,0 +1,228 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import DotWave from '../components/DotWave.astro';
+import HexField from '../components/HexField.astro';
+import n8nLogo from '../assets/marca/n8n-q4.png';
+import assinatura from '../assets/marca/pf-assinatura.svg?raw';
+import { site } from '../data/site';
+import { caminho } from '../data/caminho';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+}
+const { titulo, descricao } = Astro.props;
+const temAbertura = Astro.slots.has('abertura');
+const atual = Astro.url.pathname.replace(/\/$/, '');
+const nav = [
+  { href: caminho('/fluxos'), label: 'Fluxos' },
+  { href: caminho('/prompts'), label: 'Prompts' },
+  { href: caminho('/material'), label: 'Material' },
+  { href: caminho('/comunidade'), label: 'Comunidade' },
+];
+const tituloCompleto = atual === caminho('/').slice(0, -1) ? `${site.nome} — ${site.evento.titulo}` : `${titulo} — ${site.nome}`;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content={descricao} />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    <link rel="icon" type="image/svg+xml" href={caminho('/favicon.svg')} />
+    <link rel="preload" href={caminho('/fonts/oswald.ttf')} as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href={caminho('/fonts/space.ttf')} as="font" type="font/ttf" crossorigin />
+    <title>{tituloCompleto}</title>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo">
+      <div class="container topo-inner">
+        <a class="marca" href={caminho('/')} aria-label={`${site.nome}, início`}>
+          <Image src={n8nLogo} alt="n8n" height={24} class="marca-logo" loading="eager" />
+          <span>Porto Alegre</span>
+        </a>
+        <nav aria-label="Principal">
+          <ul class="list nav-links">
+            {
+              nav.map((i) => (
+                <li>
+                  <a href={`${i.href}/`} aria-current={atual === i.href || atual.startsWith(`${i.href}/`) ? 'page' : undefined}>
+                    {i.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      {temAbertura ? (
+        <>
+          <div class="hero-stage">
+            <HexField />
+            <slot name="abertura" />
+          </div>
+          <div class="conteudo-ondas">
+            <DotWave />
+            <slot />
+          </div>
+        </>
+      ) : <slot />}
+    </main>
+
+    <footer class="rodape">
+      <div class="container rodape-inner">
+        <div class="rodape-assinatura" set:html={assinatura} />
+        <div class="rodape-texto stack">
+          <p>
+            Comunidade organizada por {site.paulo.nome}, embaixador voluntário do n8n. Este site não é um canal oficial do n8n.
+          </p>
+          <ul class="list rodape-links">
+            <li><a href={site.paulo.instagram}>Instagram</a></li>
+            <li><a href={site.paulo.linkedin}>LinkedIn</a></li>
+            <li><a href={site.comunidade.whatsapp}>WhatsApp da comunidade</a></li>
+            <li><a href={site.comunidade.eventosN8n}>Eventos do n8n</a></li>
+            <li><a href={site.comunidade.forum}>Fórum do n8n</a></li>
+          </ul>
+          <p class="small muted">n8n e o logo do n8n são marcas da n8n GmbH.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Botões de copiar: o texto continua visível e selecionável sem JavaScript.
+      document.querySelectorAll<HTMLButtonElement>('[data-copiar]').forEach((btn) => {
+        const alvo = document.getElementById(btn.dataset.copiar ?? '');
+        const status = btn.parentElement?.querySelector('[role="status"]');
+        if (!alvo || !status) return;
+        let timer: ReturnType<typeof setTimeout>;
+        btn.hidden = false;
+        btn.addEventListener('click', async () => {
+          clearTimeout(timer);
+          try {
+            await navigator.clipboard.writeText(alvo.textContent ?? '');
+            btn.textContent = 'Copiado';
+            status.textContent = 'Prompt copiado.';
+          } catch {
+            const details = alvo.closest('details');
+            if (details) details.open = true;
+            const range = document.createRange();
+            range.selectNodeContents(alvo);
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+            status.textContent = 'Copie o texto selecionado.';
+          }
+          timer = setTimeout(() => {
+            btn.textContent = 'Copiar prompt';
+            status.textContent = '';
+          }, 3000);
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .hero-stage {
+    position: relative;
+    background: radial-gradient(ellipse at 16% 4%, color-mix(in srgb, var(--pink) 12%, var(--bg)), var(--bg) 57%);
+  }
+  .conteudo-ondas {
+    isolation: isolate;
+    clip-path: inset(0);
+  }
+  .skip {
+    position: absolute;
+    left: var(--space-2);
+    top: -4rem;
+    z-index: 10;
+    background: var(--pink);
+    color: var(--pink-ink);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius);
+  }
+  .skip:focus-visible {
+    top: var(--space-2);
+  }
+  .topo {
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .topo-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 4.25rem;
+    flex-wrap: wrap;
+    padding-block: var(--space-1);
+  }
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .marca :global(.marca-logo) {
+    width: auto;
+    height: 24px;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem var(--space-3);
+  }
+  .nav-links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: var(--step--1);
+    padding-block: 0.4rem;
+    border-bottom: 2px solid transparent;
+  }
+  .nav-links a:hover {
+    color: var(--ink);
+  }
+  .nav-links a[aria-current='page'] {
+    color: var(--ink);
+    border-bottom-color: var(--pink);
+  }
+  .rodape {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-5);
+    background: var(--surface);
+  }
+  .rodape-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+  .rodape-assinatura :global(svg) {
+    width: 100%;
+    max-width: 15rem;
+    height: auto;
+  }
+  .rodape-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+  }
+  @media (max-width: 40rem) {
+    .nav-links {
+      gap: 0.25rem var(--space-2);
+    }
+    .rodape-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

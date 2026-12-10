@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import PromptBlock from '../components/PromptBlock.astro';
+import { prompts } from '../data/prompts';
+---
+<Base titulo="Prompts" descricao="Prompts para criar e entender automações n8n com seu agente de IA.">
+<section slot="abertura" class="page-head container stack-lg"><p class="eyebrow">FERRAMENTAS / 02</p><h1>Peça. Crie.<br /><span class="accent">Aprenda.</span></h1><p class="lead">Instruções prontas para seu agente de IA. Copie, adapte ao seu ambiente e revise o resultado antes de executar.</p></section>
+<section class="section"><div class="container"><div class="notice stack"><h2>Como usar</h2><p>Abra seu assistente de IA ou agente conectado ao n8n, copie um prompt e siga as orientações. Nunca compartilhe chaves ou credenciais na conversa.</p></div><div class="prompt-list">{prompts.map(p => <PromptBlock prompt={p} />)}</div></div></section>
+</Base>

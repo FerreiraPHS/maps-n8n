@@ -1,0 +1,321 @@
+{
+  "name": "CRM de leads — kanban (Google Maps)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "crm-leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "8839f00b-5358-4345-827a-7c8359352e77",
+      "name": "Abrir página do CRM",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "9654a5b3-8e66-40d4-90b9-829da66bbc37"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "returnAll": true
+      },
+      "id": "14e5a1f4-f892-4387-8189-12238ea6a951",
+      "name": "Ler leads da tabela",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        128
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Monta a página do CRM a partir das linhas da tabela leads_maps_demo.\n// Os dados vão embutidos em base64 para não quebrar o HTML.\nvar rows = $input.all().map(function (i) { return i.json; }).filter(function (r) { return r && r.id; });\nvar encoded = Buffer.from(JSON.stringify(rows), 'utf8').toString('base64');\nvar template = \"<!DOCTYPE html>\\n<html lang=\\\"pt-BR\\\">\\n<head>\\n<meta charset=\\\"UTF-8\\\">\\n<meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1.0\\\">\\n<meta name=\\\"robots\\\" content=\\\"noindex, nofollow\\\">\\n<title>CRM de leads · Paulo Ferreira</title>\\n<link rel=\\\"preconnect\\\" href=\\\"https://fonts.googleapis.com\\\">\\n<link rel=\\\"preconnect\\\" href=\\\"https://fonts.gstatic.com\\\" crossorigin>\\n<link href=\\\"https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap\\\" rel=\\\"stylesheet\\\">\\n<link rel=\\\"icon\\\" href=\\\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' fill='%230A0A0A'/%3E%3Ccircle cx='12' cy='18' r='7' fill='%23F74332'/%3E%3Cpath d='M27 14.5h34v7H27zM12 32.5h49v7H12zM12 50.5h49v7H12z' fill='%23FDF8EF'/%3E%3C/svg%3E\\\">\\n<style>\\n:root{--ink:#0a0a0a;--red:#f74332;--paper:#fdf8ef;--grey:#55524e;--rule:#ded6cb;--sand:#f0e9df;--shell:#e8e1d8}\\n*{box-sizing:border-box}\\nhtml,body{margin:0}\\nbody{background:var(--paper);color:var(--ink);font-family:'Space Grotesk',Arial,sans-serif;font-weight:500;font-size:14px;line-height:1.45;min-height:100vh}\\na{color:inherit}\\nbutton,select,input{font:inherit;color:inherit}\\n.topbar{background:var(--ink);color:var(--paper);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}\\n.identity{display:flex;align-items:center;gap:12px}\\n.identity svg{width:34px;height:34px;flex:none}\\n.identity strong{display:block;font-family:Oswald,Arial,sans-serif;font-weight:700;font-size:17px;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}\\n.identity span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#cfc7bc}\\n.topbar .doc{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#cfc7bc;text-align:right}\\nmain{padding:26px 28px 40px;max-width:1600px;margin:0 auto}\\n.eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin:0 0 8px}\\nh1{font-family:Oswald,Arial,sans-serif;font-weight:700;text-transform:uppercase;line-height:1.04;font-size:clamp(30px,4vw,46px);margin:0 0 10px}\\nh1 .accent{color:var(--red)}\\n.lead{margin:0;max-width:720px;color:var(--grey)}\\n.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);margin:22px 0 18px}\\n.metric{padding:12px 14px 12px 0;border-right:1px solid var(--rule)}\\n.metric+.metric{padding-left:14px}\\n.metric:last-child{border-right:0}\\n.metric .label{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}\\n.metric .value{display:block;font-family:Oswald,Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.1}\\n.metric.hot .value{color:var(--red)}\\n.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:18px}\\n.field{display:flex;flex-direction:column;gap:4px}\\n.field label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}\\n.field input,.field select{background:#fff;border:1px solid #b6ab9f;border-radius:2px;padding:8px 10px;min-width:180px}\\n.field input{min-width:260px}\\n.field input:focus,.field select:focus,.btn:focus-visible,.card:focus-visible{outline:2px solid var(--red);outline-offset:1px}\\n.check{display:flex;align-items:center;gap:7px;padding:8px 2px;font-size:13px}\\n.check input{accent-color:var(--red);width:16px;height:16px}\\n.btn{background:var(--ink);color:var(--paper);border:0;border-radius:2px;padding:9px 14px;font-weight:700;cursor:pointer;letter-spacing:.02em}\\n.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}\\n.board{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:14px;align-items:start}\\n.column{background:var(--sand);border-top:4px solid var(--ink);min-height:240px;display:flex;flex-direction:column}\\n.column[data-etapa=\\\"em_conversa\\\"]{border-top-color:var(--red)}\\n.column[data-etapa=\\\"descartado\\\"]{border-top-color:var(--grey)}\\n.column.over{background:#f6dcd3;outline:2px dashed var(--red);outline-offset:-4px}\\n.col-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--rule)}\\n.col-head h2{font-family:Oswald,Arial,sans-serif;font-weight:700;text-transform:uppercase;font-size:18px;margin:0;line-height:1.1}\\n.col-head .count{font-family:Oswald,Arial,sans-serif;font-weight:700;font-size:18px;color:var(--grey)}\\n.col-hint{font-size:11px;color:var(--grey);padding:6px 14px 0;margin:0}\\n.cards{display:flex;flex-direction:column;gap:10px;padding:10px;flex:1}\\n.empty{font-size:12px;color:var(--grey);border:1px dashed #b6ab9f;padding:16px 12px;text-align:center}\\n.card{background:#fff;border:1px solid var(--rule);border-left:4px solid var(--ink);border-radius:2px;padding:11px 12px 10px;cursor:grab;transition:box-shadow .15s,transform .15s}\\n.card:hover{box-shadow:0 4px 14px #0a0a0a1a}\\n.card.dragging{opacity:.45;transform:rotate(1deg)}\\n.card.saving{opacity:.6}\\n.card[data-etapa=\\\"em_conversa\\\"]{border-left-color:var(--red)}\\n.card[data-etapa=\\\"descartado\\\"]{border-left-color:#b6ab9f;background:#fbf8f3}\\n.card[data-etapa=\\\"descartado\\\"] .name{color:var(--grey)}\\n.card .row1{display:flex;justify-content:space-between;align-items:start;gap:8px}\\n.card .name{font-weight:700;font-size:14px;line-height:1.25;margin:0;word-break:break-word}\\n.score{flex:none;font-family:Oswald,Arial,sans-serif;font-weight:700;font-size:13px;background:var(--ink);color:var(--paper);padding:2px 7px;border-radius:2px;white-space:nowrap}\\n.score.top{background:var(--red);color:var(--ink)}\\n.place{font-size:12px;color:var(--grey);margin:4px 0 8px}\\n.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}\\n.tag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid #b6ab9f;padding:2px 6px;border-radius:2px;color:var(--grey)}\\n.tag.alert{border-color:var(--red);color:#b5261a;background:#fdeee9}\\n.links{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-bottom:9px}\\n.links a{text-decoration:none;border-bottom:1px solid var(--red)}\\n.links a:hover{color:#b5261a}\\n.links .phone{font-weight:700;border-bottom:0}\\n.move{display:flex;align-items:center;gap:6px;border-top:1px solid var(--rule);padding-top:8px}\\n.move label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}\\n.move select{flex:1;background:var(--paper);border:1px solid #b6ab9f;border-radius:2px;padding:4px 6px;font-size:12px}\\n.footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;gap:16px;color:var(--grey);font-size:11px;letter-spacing:.03em;flex-wrap:wrap}\\n.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--paper);padding:11px 16px;border-left:4px solid var(--red);border-radius:2px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;z-index:10}\\n.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}\\n.toast.error{background:#b5261a;border-left-color:var(--ink)}\\n@media(max-width:1100px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}\\n@media(max-width:700px){main{padding:20px 16px 32px}.topbar{padding:12px 16px}.topbar .doc{display:none}.board{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}.metric:nth-child(2){border-right:0}.metric:nth-child(3){padding-left:0}.field input,.field select{min-width:0;width:100%}.field{flex:1 1 100%}}\\n@media(prefers-reduced-motion:reduce){.card,.toast{transition:none}}\\n</style>\\n</head>\\n<body>\\n<header class=\\\"topbar\\\">\\n  <div class=\\\"identity\\\">\\n    <svg viewBox=\\\"0 0 72 72\\\" role=\\\"img\\\" aria-label=\\\"Paulo Ferreira\\\"><circle cx=\\\"12\\\" cy=\\\"18\\\" r=\\\"7\\\" fill=\\\"#F74332\\\"/><path d=\\\"M27 14.5h34v7H27zM12 32.5h49v7H12zM12 50.5h49v7H12z\\\" fill=\\\"#FDF8EF\\\"/></svg>\\n    <div><strong>Paulo Ferreira</strong><span>IA na rotina. Gente no comando.</span></div>\\n  </div>\\n  <div class=\\\"doc\\\">CRM de prospecção<br>Google Maps</div>\\n</header>\\n<main>\\n  <p class=\\\"eyebrow\\\" id=\\\"eyebrow\\\">Leads da tabela leads_maps_demo</p>\\n  <h1>Quem já recebeu <span class=\\\"accent\\\">contato</span></h1>\\n  <p class=\\\"lead\\\">Arraste o cartão para outra coluna, ou troque a etapa no rodapé dele. A mudança fica salva na tabela na hora.</p>\\n\\n  <section class=\\\"summary\\\" aria-label=\\\"Resumo\\\">\\n    <div class=\\\"metric\\\"><span class=\\\"label\\\">Leads na tela</span><span class=\\\"value\\\" id=\\\"m-total\\\">0</span></div>\\n    <div class=\\\"metric hot\\\"><span class=\\\"label\\\">A contatar</span><span class=\\\"value\\\" id=\\\"m-todo\\\">0</span></div>\\n    <div class=\\\"metric\\\"><span class=\\\"label\\\">Em conversa</span><span class=\\\"value\\\" id=\\\"m-talk\\\">0</span></div>\\n    <div class=\\\"metric\\\"><span class=\\\"label\\\">Sem site</span><span class=\\\"value\\\" id=\\\"m-nosite\\\">0</span></div>\\n  </section>\\n\\n  <section class=\\\"tools\\\" aria-label=\\\"Filtros\\\">\\n    <div class=\\\"field\\\"><label for=\\\"q\\\">Buscar</label><input id=\\\"q\\\" type=\\\"search\\\" placeholder=\\\"Nome, bairro ou telefone\\\"></div>\\n    <div class=\\\"field\\\"><label for=\\\"nicho\\\">Nicho</label><select id=\\\"nicho\\\"><option value=\\\"\\\">Todos</option></select></div>\\n    <div class=\\\"field\\\"><label for=\\\"ordem\\\">Ordenar</label><select id=\\\"ordem\\\"><option value=\\\"pontuacao\\\">Maior pontuação</option><option value=\\\"avaliacoes\\\">Mais avaliações</option><option value=\\\"nome\\\">Nome (A a Z)</option><option value=\\\"recentes\\\">Coletados por último</option></select></div>\\n    <label class=\\\"check\\\"><input id=\\\"semsite\\\" type=\\\"checkbox\\\"> Só quem não tem site</label>\\n    <button class=\\\"btn ghost\\\" id=\\\"recarregar\\\" type=\\\"button\\\">Recarregar</button>\\n  </section>\\n\\n  <section class=\\\"board\\\" id=\\\"board\\\" aria-label=\\\"Kanban\\\"></section>\\n\\n  <footer class=\\\"footer\\\">\\n    <span id=\\\"rodape\\\">Dados do Google Maps coletados pelo fluxo de prospecção.</span>\\n    <span>Contato por pessoa, com revisão humana. Nada aqui envia mensagem sozinho.</span>\\n  </footer>\\n</main>\\n<div class=\\\"toast\\\" id=\\\"toast\\\" role=\\\"status\\\" aria-live=\\\"polite\\\"></div>\\n\\n<script id=\\\"__data\\\" type=\\\"application/json\\\">__DATA_PLACEHOLDER__</script>\\n<script>\\n(function(){\\n  var ETAPAS = [\\n    {id:'a_contatar', nome:'A contatar', dica:'Ainda não falei com ninguém.'},\\n    {id:'contatado', nome:'Contatado', dica:'Mandei mensagem ou liguei.'},\\n    {id:'em_conversa', nome:'Em conversa', dica:'Respondeu e o papo andou.'},\\n    {id:'descartado', nome:'Descartado', dica:'Não faz sentido seguir.'}\\n  ];\\n  var VALIDAS = ETAPAS.map(function(e){return e.id;});\\n  var raw = document.getElementById('__data').textContent;\\n  var leads = [];\\n  try {\\n    var bytes = Uint8Array.from(atob(raw), function(c){return c.charCodeAt(0);});\\n    leads = JSON.parse(new TextDecoder().decode(bytes));\\n  } catch (e) { leads = []; }\\n  leads.forEach(function(l){ if (VALIDAS.indexOf(l.etapa) < 0) l.etapa = 'a_contatar'; });\\n\\n  var endpoint = window.location.pathname.replace(/\\\\/+$/, '') + '/etapa';\\n  var board = document.getElementById('board');\\n  var state = { q:'', nicho:'', ordem:'pontuacao', semsite:false };\\n  var dragId = null;\\n\\n  function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }\\n  function safeUrl(u){ if (!u || typeof u !== 'string') return ''; return /^https?:\\\\/\\\\//i.test(u) ? u : ''; }\\n  function local(l){\\n    var end = String(l.endereco || '');\\n    var partes = end.split(' - ');\\n    var bairro = '', cidade = l.cidade || '';\\n    if (partes.length >= 3) {\\n      var trecho = partes[partes.length - 2].split(',');\\n      bairro = trecho[0].trim();\\n      if (!cidade && trecho[1]) cidade = trecho[1].trim();\\n    } else if (end) { bairro = end.split(',')[0]; }\\n    return [bairro, cidade].filter(Boolean).join(' · ');\\n  }\\n  function digitos(t){ return String(t || '').replace(/\\\\D/g, ''); }\\n  function celular(t){ var d = digitos(t); return d.length === 11 && d.charAt(2) === '9'; }\\n  function hostname(u){ try { return new URL(u).hostname.replace(/^www\\\\./, ''); } catch(e){ return 'site'; } }\\n  function toast(msg, erro){\\n    var t = document.getElementById('toast');\\n    t.textContent = msg; t.className = 'toast show' + (erro ? ' error' : '');\\n    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.className = 'toast' + (erro ? ' error' : ''); }, erro ? 5000 : 2600);\\n  }\\n\\n  function filtrados(){\\n    var q = state.q.trim().toLowerCase();\\n    var lista = leads.filter(function(l){\\n      if (state.nicho && l.nicho !== state.nicho) return false;\\n      if (state.semsite && l.site) return false;\\n      if (!q) return true;\\n      return [l.nome, l.endereco, l.telefone, l.site].join(' ').toLowerCase().indexOf(q) >= 0;\\n    });\\n    lista.sort(function(a, b){\\n      if (state.ordem === 'nome') return String(a.nome).localeCompare(String(b.nome), 'pt-BR');\\n      if (state.ordem === 'avaliacoes') return (b.avaliacoes || 0) - (a.avaliacoes || 0);\\n      if (state.ordem === 'recentes') return String(b.coletado_em || '').localeCompare(String(a.coletado_em || ''));\\n      return (b.pontuacao || 0) - (a.pontuacao || 0) || (b.avaliacoes || 0) - (a.avaliacoes || 0);\\n    });\\n    return lista;\\n  }\\n\\n  function card(l){\\n    var c = el('article', 'card');\\n    c.draggable = true; c.tabIndex = 0; c.dataset.id = l.id; c.dataset.etapa = l.etapa;\\n    var r1 = el('div', 'row1');\\n    r1.appendChild(el('h3', 'name', l.nome || 'Sem nome'));\\n    var temNota = typeof l.pontuacao === 'number';\\n    var s = el('span', 'score' + (temNota && l.pontuacao >= 4 ? ' top' : ''), temNota ? l.pontuacao + '/4' : 's/ pont.');\\n    s.title = temNota ? 'Pontuação do lead (0 a 4)' : 'Lead sem pontuação na tabela';\\n    r1.appendChild(s); c.appendChild(r1);\\n    c.appendChild(el('p', 'place', local(l) || 'Endereço não informado'));\\n    var tags = el('div', 'tags');\\n    if (!l.site) tags.appendChild(el('span', 'tag alert', 'Sem site'));\\n    else if (/^http:\\\\/\\\\//i.test(l.site)) tags.appendChild(el('span', 'tag alert', 'Site sem HTTPS'));\\n    if (l.nota) tags.appendChild(el('span', 'tag', '★ ' + String(l.nota).replace('.', ',') + ' · ' + (l.avaliacoes || 0) + ' aval.'));\\n    if (celular(l.telefone)) tags.appendChild(el('span', 'tag', 'Celular'));\\n    c.appendChild(tags);\\n    var links = el('div', 'links');\\n    if (l.telefone) {\\n      var tel = el('a', 'phone', l.telefone); tel.href = 'tel:+55' + digitos(l.telefone); links.appendChild(tel);\\n      if (celular(l.telefone)) { var wa = el('a', '', 'WhatsApp'); wa.href = 'https://wa.me/55' + digitos(l.telefone); wa.target = '_blank'; wa.rel = 'noopener noreferrer'; links.appendChild(wa); }\\n    }\\n    var site = safeUrl(l.site);\\n    if (site) { var a = el('a', '', hostname(site)); a.href = site; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.appendChild(a); }\\n    var maps = safeUrl(l.link_maps);\\n    if (maps) { var m = el('a', '', 'Maps'); m.href = maps; m.target = '_blank'; m.rel = 'noopener noreferrer'; links.appendChild(m); }\\n    c.appendChild(links);\\n    var mv = el('div', 'move');\\n    var lab = el('label', '', 'Etapa'); var sel = el('select');\\n    sel.id = 'etapa-' + l.id; lab.htmlFor = sel.id; sel.setAttribute('aria-label', 'Etapa de ' + (l.nome || 'lead'));\\n    ETAPAS.forEach(function(e){ var o = el('option', '', e.nome); o.value = e.id; if (e.id === l.etapa) o.selected = true; sel.appendChild(o); });\\n    sel.addEventListener('change', function(){ mover(l.id, sel.value); });\\n    mv.appendChild(lab); mv.appendChild(sel); c.appendChild(mv);\\n    c.addEventListener('dragstart', function(ev){ dragId = l.id; c.classList.add('dragging'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', String(l.id)); } catch(e){} });\\n    c.addEventListener('dragend', function(){ c.classList.remove('dragging'); dragId = null; });\\n    return c;\\n  }\\n\\n  function render(){\\n    var lista = filtrados();\\n    board.innerHTML = '';\\n    ETAPAS.forEach(function(e){\\n      var col = el('section', 'column'); col.dataset.etapa = e.id;\\n      var itens = lista.filter(function(l){ return l.etapa === e.id; });\\n      var head = el('div', 'col-head');\\n      head.appendChild(el('h2', '', e.nome)); head.appendChild(el('span', 'count', String(itens.length)));\\n      col.appendChild(head); col.appendChild(el('p', 'col-hint', e.dica));\\n      var box = el('div', 'cards');\\n      if (!itens.length) box.appendChild(el('div', 'empty', 'Nenhum lead aqui.'));\\n      itens.forEach(function(l){ box.appendChild(card(l)); });\\n      col.appendChild(box);\\n      col.addEventListener('dragover', function(ev){ ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; col.classList.add('over'); });\\n      col.addEventListener('dragleave', function(ev){ if (!col.contains(ev.relatedTarget)) col.classList.remove('over'); });\\n      col.addEventListener('drop', function(ev){ ev.preventDefault(); col.classList.remove('over'); var id = dragId || Number(ev.dataTransfer.getData('text/plain')); if (id) mover(Number(id), e.id); });\\n      board.appendChild(col);\\n    });\\n    document.getElementById('m-total').textContent = lista.length;\\n    document.getElementById('m-todo').textContent = lista.filter(function(l){ return l.etapa === 'a_contatar'; }).length;\\n    document.getElementById('m-talk').textContent = lista.filter(function(l){ return l.etapa === 'em_conversa'; }).length;\\n    document.getElementById('m-nosite').textContent = lista.filter(function(l){ return !l.site; }).length;\\n  }\\n\\n  function nomeEtapa(id){ for (var i = 0; i < ETAPAS.length; i++) if (ETAPAS[i].id === id) return ETAPAS[i].nome; return id; }\\n\\n  function mover(id, etapa){\\n    var l = leads.filter(function(x){ return x.id === id; })[0];\\n    if (!l || l.etapa === etapa || VALIDAS.indexOf(etapa) < 0) return;\\n    var anterior = l.etapa;\\n    l.etapa = etapa; render();\\n    var c = board.querySelector('.card[data-id=\\\"' + id + '\\\"]'); if (c) c.classList.add('saving');\\n    fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: id, etapa: etapa }) })\\n      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json().catch(function(){ return {}; }); })\\n      .then(function(res){\\n        if (res && res.ok === false) throw new Error('recusado');\\n        var cc = board.querySelector('.card[data-id=\\\"' + id + '\\\"]'); if (cc) cc.classList.remove('saving');\\n        toast((l.nome || 'Lead') + ' foi para ' + nomeEtapa(etapa) + '.');\\n      })\\n      .catch(function(){\\n        l.etapa = anterior; render();\\n        toast('Não consegui salvar a etapa de ' + (l.nome || 'lead') + '. Tente de novo.', true);\\n      });\\n  }\\n\\n  var nichos = {}; leads.forEach(function(l){ if (l.nicho) nichos[l.nicho] = true; });\\n  var selN = document.getElementById('nicho');\\n  Object.keys(nichos).sort().forEach(function(n){ var o = el('option', '', n); o.value = n; selN.appendChild(o); });\\n  document.getElementById('q').addEventListener('input', function(ev){ state.q = ev.target.value; render(); });\\n  selN.addEventListener('change', function(ev){ state.nicho = ev.target.value; render(); });\\n  document.getElementById('ordem').addEventListener('change', function(ev){ state.ordem = ev.target.value; render(); });\\n  document.getElementById('semsite').addEventListener('change', function(ev){ state.semsite = ev.target.checked; render(); });\\n  document.getElementById('recarregar').addEventListener('click', function(){ window.location.reload(); });\\n  var agora = new Date();\\n  document.getElementById('rodape').textContent = leads.length + ' leads na tabela · página gerada em ' + agora.toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}) + '.';\\n  render();\\n})();\\n</script>\\n</body>\\n</html>\\n\";\nvar html = template.replace('__DATA_PLACEHOLDER__', encoded);\nreturn [{ json: { html: html, total: rows.length } }];\n"
+      },
+      "id": "beec8e56-3d49-4b15-a7ae-518317384629",
+      "name": "Montar HTML do kanban",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "X-Robots-Tag",
+                "value": "noindex"
+              }
+            ]
+          }
+        }
+      },
+      "id": "c3352eb9-51cd-4651-8807-906e8f7d7f38",
+      "name": "Responder com a página",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crm-leads/etapa",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "666a70cc-067f-47ef-92a8-fadbb0971e3a",
+      "name": "Receber mudança de etapa",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        224
+      ],
+      "webhookId": "f24d1afb-30dd-4c02-a392-b910ec93bf84"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ String($json.body.etapa || \"\") }}",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              },
+              "rightValue": "^(a_contatar|contatado|em_conversa|descartado)$"
+            },
+            {
+              "leftValue": "={{ Number($json.body.id) || 0 }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              },
+              "rightValue": 0
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1d264094-daab-45b2-b365-f152cd76e8f8",
+      "name": "Etapa válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        272,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ Number($json.body.id) }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "etapa": "={{ $json.body.etapa }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "etapa",
+              "displayName": "etapa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6043eaa3-a174-4286-8e9c-b1d12f976518",
+      "name": "Salvar etapa do lead",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        352
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: Boolean($json.id), id: $json.id || null, etapa: $json.etapa || null }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "86c93b7f-13ad-4b34-ac95-a25ad8b3e959",
+      "name": "Responder resultado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\": false, \"erro\": \"etapa ou id inválido\"}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "491aa39c-751f-4b93-af2c-20d31ed292ba",
+      "name": "Responder pedido inválido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        496,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## CRM de leads (kanban)\nLê a tabela **leads_maps_demo** (a mesma do fluxo de prospecção) e mostra os leads em 4 colunas: A contatar, Contatado, Em conversa e Descartado.\n\n- **GET /crm-leads** abre a página.\n- **POST /crm-leads/etapa** grava a coluna `etapa` quando um card muda de coluna.\n\nNão altera o fluxo de prospecção. Lead sem etapa aparece em A contatar.\n\n**Atenção:** os dois webhooks não têm autenticação. Antes de compartilhar a URL, configure autenticação no nó Webhook e use dados de teste.",
+        "height": 1236,
+        "width": 1924,
+        "color": 4
+      },
+      "id": "35f0bcd4-a0ca-4979-9110-a5f11299d631",
+      "name": "Sticky Note c5e7b178",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -240
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Abrir página do CRM": {
+      "main": [
+        [
+          {
+            "node": "Ler leads da tabela",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler leads da tabela": {
+      "main": [
+        [
+          {
+            "node": "Montar HTML do kanban",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar HTML do kanban": {
+      "main": [
+        [
+          {
+            "node": "Responder com a página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber mudança de etapa": {
+      "main": [
+        [
+          {
+            "node": "Etapa válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Etapa válida?": {
+      "main": [
+        [
+          {
+            "node": "Salvar etapa do lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder pedido inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar etapa do lead": {
+      "main": [
+        [
+          {
+            "node": "Responder resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

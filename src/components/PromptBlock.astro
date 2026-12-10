@@ -1,0 +1,67 @@
+---
+import type { Prompt } from '../data/prompts';
+interface Props {
+  prompt: Prompt;
+  aberto?: boolean;
+}
+const { prompt, aberto = false } = Astro.props;
+const id = `prompt-${prompt.slug}`;
+---
+
+<article class="prompt" id={prompt.slug}>
+  <div class="cabeca">
+    <div class="stack">
+      <h3>{prompt.titulo}</h3>
+      <p class="muted">{prompt.quando}</p>
+    </div>
+    <div>
+      <button class="btn" type="button" data-copiar={id} hidden>Copiar prompt</button>
+      <p class="small muted" role="status"></p>
+    </div>
+  </div>
+  <details open={aberto}>
+    <summary>Ver o prompt</summary>
+    <pre id={id}>{prompt.texto}</pre>
+  </details>
+</article>
+
+<style>
+  .prompt {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .cabeca {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+  button[hidden] {
+    display: none;
+  }
+  details {
+    margin-top: var(--space-3);
+  }
+  summary {
+    cursor: pointer;
+    color: var(--pink);
+    font-size: var(--step--1);
+    width: fit-content;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 3px;
+  }
+  pre {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+</style>

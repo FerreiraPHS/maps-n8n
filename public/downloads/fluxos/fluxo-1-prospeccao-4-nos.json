@@ -1,0 +1,316 @@
+{
+  "name": "Prospecção Google Maps — palco (4 nós)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Prospecção no Google Maps — demo",
+        "formDescription": "Escreva o que você quer encontrar e em qual cidade.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "O que você quer encontrar?",
+              "fieldName": "busca",
+              "placeholder": "Ex.: escritórios de contabilidade em Porto Alegre",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Buscar",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Busca recebida. Confira o resultado da execução no n8n."
+            }
+          }
+        }
+      },
+      "id": "8d018dc2-bb9f-466e-85e4-ac79e1c396a7",
+      "name": "Formulário de busca",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        288,
+        -112
+      ],
+      "webhookId": "10794b29-bf6f-49aa-998e-fb4ebba3e50d"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.googleMapsUri,places.businessStatus"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ textQuery: $json.busca.trim(), languageCode: 'pt-BR', regionCode: 'BR', pageSize: 5 }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "9702c6a5-5efc-4537-a2ac-1773f1a354c3",
+      "name": "Buscar no Google Maps",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        544,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "places",
+        "options": {}
+      },
+      "id": "d5dbc932-5e7d-436a-a8a8-b6372c4f1b44",
+      "name": "Separar resultados",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "place_id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "place_id",
+              "id": "place_id",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "nome",
+              "id": "nome",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "endereco",
+              "id": "endereco",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "telefone",
+              "id": "telefone",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "site",
+              "id": "site",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "link_maps",
+              "id": "link_maps",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "nicho",
+              "id": "nicho",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "cidade",
+              "id": "cidade",
+              "readOnly": false,
+              "removed": true,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "coletado_em",
+              "id": "coletado_em",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "nota",
+              "id": "nota",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "number"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "avaliacoes",
+              "id": "avaliacoes",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "number"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "pontuacao",
+              "id": "pontuacao",
+              "readOnly": false,
+              "removed": true,
+              "required": false,
+              "type": "number"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "sem_site",
+              "id": "sem_site",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "boolean"
+            }
+          ],
+          "value": {
+            "avaliacoes": "={{ $json.userRatingCount ?? 0 }}",
+            "cidade": "",
+            "coletado_em": "={{ $now.toISO() }}",
+            "endereco": "={{ $json.formattedAddress ?? '' }}",
+            "link_maps": "={{ $json.googleMapsUri ?? '' }}",
+            "nicho": "={{ $('Formulário de busca').first().json.busca }}",
+            "nome": "={{ $json.displayName?.text ?? '' }}",
+            "nota": "={{ $json.rating ?? 0 }}",
+            "place_id": "={{ $json.id }}",
+            "sem_site": "={{ !$json.websiteUri }}",
+            "site": "={{ $json.websiteUri ?? '' }}",
+            "status": "={{ $json.businessStatus ?? '' }}",
+            "telefone": "={{ $json.nationalPhoneNumber ?? '' }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "42039d5f-734c-472d-945e-853bf353f83d",
+      "name": "Salvar na tabela",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        -112
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Formulário de busca": {
+      "main": [
+        [
+          {
+            "node": "Buscar no Google Maps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar no Google Maps": {
+      "main": [
+        [
+          {
+            "node": "Separar resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar resultados": {
+      "main": [
+        [
+          {
+            "node": "Salvar na tabela",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

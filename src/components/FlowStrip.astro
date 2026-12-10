@@ -1,0 +1,87 @@
+---
+import type { No } from '../data/fluxos';
+interface Props {
+  nos: No[];
+  rotulo: string;
+  inicio?: number;
+  conectado?: boolean;
+}
+const { nos, rotulo, inicio = 1, conectado = false } = Astro.props;
+---
+
+<ol class:list={['strip', { conectado }]} start={inicio} aria-label={rotulo}>
+  {
+    nos.map((no, i) => (
+      <li class="no">
+        <span class="num" aria-hidden="true">{i + inicio}</span>
+        <span class="tipo">{no.tipo}</span>
+        <strong class="nome">{no.nome}</strong>
+        <span class="faz">{no.faz}</span>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .strip {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-3);
+    counter-reset: no;
+  }
+  .no {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: var(--space-3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    min-width: 0;
+  }
+  /* Conector entre nós, como no canvas do n8n. */
+  .conectado .no:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(var(--space-3) * -1);
+    width: var(--space-3);
+    height: 2px;
+    background: var(--pink);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--step-2);
+    line-height: 1;
+    color: var(--pink);
+  }
+  .tipo {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  .nome {
+    font-size: var(--step-1);
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  .faz {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+  /* Quando a grade quebra, o conector some para não apontar para o vazio. */
+  @media (min-width: 60.01rem) {
+    .conectado {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 60rem) {
+    .conectado .no::after {
+      display: none;
+    }
+  }
+</style>

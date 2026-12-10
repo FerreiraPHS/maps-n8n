@@ -1,0 +1,29 @@
+---
+import { caminho } from '../../data/caminho';
+import Base from '../../layouts/Base.astro';
+import FlowStrip from '../../components/FlowStrip.astro';
+import { fluxos, colunasTabela } from '../../data/fluxos';
+export function getStaticPaths() { return fluxos.map(fluxo => ({ params: { slug: fluxo.slug }, props: { fluxo } })); }
+const { fluxo } = Astro.props;
+---
+<Base titulo={fluxo.nome} descricao={fluxo.resumo}>
+<section slot="abertura" class="page-head container stack-lg"><a href={caminho('/fluxos/')}>← Todos os fluxos</a><p class="eyebrow">FLUXO / 0{fluxo.ordem}</p><h1>{fluxo.nome}</h1><p class="lead">{fluxo.papel}</p><div class="actions"><a class="btn" href={caminho(fluxo.arquivo)} download>Baixar JSON ↓</a><a class="btn secondary" href={caminho(`/prompts/#${fluxo.slug}`)}>Ver prompt ↗</a></div></section>
+<section class="section">
+  <div class="container stack-lg">
+    <h2>Como funciona</h2>
+    <p class="lead">{fluxo.entrada}</p>
+    {fluxo.slug === 'crm-kanban' ? (
+      <>
+        <h3>GET · Leitura do quadro</h3>
+        <FlowStrip nos={fluxo.nos.slice(0, 4)} rotulo="Nós que exibem o quadro" conectado />
+        <h3>POST · Mudança de etapa</h3>
+        <FlowStrip nos={fluxo.nos.slice(4)} rotulo="Nós que processam a mudança de etapa" inicio={5} />
+        <p class="muted">Se a etapa e o ID da linha forem válidos, o fluxo salva a mudança. Caso contrário, responde com erro 400.</p>
+        <p><a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.respondtowebhook/#how-n8n-secures-html-responses">Como o n8n isola o HTML do webhook</a></p>
+      </>
+    ) : <FlowStrip nos={fluxo.nos} rotulo={`Nós do fluxo ${fluxo.nome}`} conectado={fluxo.nos.length === 4} />}
+  </div>
+</section>
+<section class="section"><div class="container split"><div class="stack-lg"><p class="eyebrow">ANTES DE IMPORTAR</p><h2>Prepare o ambiente.</h2><ol class="steps">{fluxo.preparar.map(item => <li>{item}</li>)}</ol></div><div class="notice stack"><h3>Fique de olho</h3><ul>{fluxo.cuidados.map(item => <li>{item}</li>)}</ul><p>Use dados fictícios. Consulte as <a href="https://developers.google.com/maps/documentation/places/web-service/policies">políticas de armazenamento da Places API</a>; o place ID é uma exceção à restrição geral.</p></div></div></section>
+<section class="section"><div class="container stack-lg"><p class="eyebrow">REFERÊNCIA</p><h2>Colunas da tabela.</h2><p>Crie as colunas necessárias na Data Table e selecione a tabela nos nós após importar.</p><div class="table-wrap"><table><thead><tr><th>Coluna</th><th>Tipo</th><th>Observação</th></tr></thead><tbody>{colunasTabela.map(c => <tr><td><code>{c.nome}</code></td><td>{c.tipo}</td><td>{c.nota}</td></tr>)}</tbody></table></div></div></section>
+</Base>

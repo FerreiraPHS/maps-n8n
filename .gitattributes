@@ -1,0 +1,2 @@
+# Os hashes do manifesto precisam ser iguais em qualquer sistema.
+/public/downloads/fluxos/*.json text eol=lf

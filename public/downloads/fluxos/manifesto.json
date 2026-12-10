@@ -1,0 +1,17 @@
+[
+  {
+    "arquivo": "fluxo-1-prospeccao-4-nos.json",
+    "bytes": 9005,
+    "sha256": "2e2af35593e936cc6c0b5464f3a1b48a7f97f53167ceccc3f01748052f281e9b"
+  },
+  {
+    "arquivo": "fluxo-2-prospeccao-completa.json",
+    "bytes": 15583,
+    "sha256": "455713b1df00608303dbfd77304d0e008b3a8cfab01bda65029159630269b57f"
+  },
+  {
+    "arquivo": "fluxo-3-crm-kanban.json",
+    "bytes": 28981,
+    "sha256": "e6224a7a8844ae9c4d15de176439aae25feabe1e6f30f5b2471cbfc2f542e722"
+  }
+]

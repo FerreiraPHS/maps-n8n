@@ -1,0 +1,10 @@
+---
+import { caminho } from '../data/caminho';
+import Base from '../layouts/Base.astro';
+import { fluxos } from '../data/fluxos';
+---
+<Base titulo="Fluxos" descricao="Baixe e conheça os fluxos do workshop Do mapa ao fluxo.">
+<section slot="abertura" class="page-head container stack-lg"><p class="eyebrow">BIBLIOTECA / 01</p><h1>Fluxos para<br /><span class="accent">explorar.</span></h1><p class="lead">Baixe os workflows, entenda cada etapa e adapte para sua própria instância do n8n.</p></section>
+<section class="section"><div class="container flow-list">{fluxos.map(f => <article class="resource-row"><span class="flow-number">0{f.ordem}</span><div class="stack"><h2>{f.nome}</h2><p class="muted">{f.resumo}</p><p>{f.papel}</p><div class="actions"><a class="btn" href={caminho(f.arquivo)} download>Baixar JSON ↓</a><a class="btn secondary" href={caminho(`/fluxos/${f.slug}/`)}>Ver detalhes ↗</a></div></div></article>)}</div></section>
+<section class="section"><div class="container notice stack"><h2>Antes de começar</h2><p>Os arquivos são cópias para importação e precisam ser configurados na sua instância. Crie sua própria credencial e selecione sua Data Table. Use dados fictícios para testar.</p><p>Confira as <a href="https://developers.google.com/maps/documentation/places/web-service/policies">políticas da Places API</a> antes de armazenar ou usar dados do Google Maps. O place ID é uma exceção à restrição geral de armazenamento.</p></div></section>
+</Base>
