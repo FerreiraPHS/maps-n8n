@@ -7,6 +7,7 @@ export const site = {
     horario: '20h às 22h, horário de Brasília',
     formato: 'Online e gratuito',
     luma: 'https://luma.com/n8n-6ihc',
+    lumaEmbed: 'https://luma.com/embed/event/evt-Y45zXfdg5BnKaxX/simple',
   },
   paulo: {
     nome: 'Paulo Ferreira',

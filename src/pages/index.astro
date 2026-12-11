@@ -39,10 +39,21 @@ import { site } from '../data/site';
         <p class="small hero-label">Comunidade</p>
         <h2>Aprender fica melhor junto.</h2>
         <p class="lead">A comunidade n8n Porto Alegre reúne pessoas curiosas para trocar ideias, construir e compartilhar automações.</p>
+        <p class="small muted">Workshop realizado em <time datetime="2026-12-10">{site.evento.data}</time>.</p>
         <div class="actions">
           <a class="btn" href={caminho('/comunidade/')}>Conheça a comunidade</a>
           <a class="btn secondary" href={site.evento.luma}>Ver o evento</a>
+          <a class="btn secondary" href={caminho('/material/')}>Material da aula</a>
         </div>
+        <iframe
+          class="event-embed"
+          src={site.evento.lumaEmbed}
+          title="Workshop n8n Porto Alegre no Luma"
+          width="600"
+          height="450"
+          loading="lazy"
+          allow="fullscreen; payment"
+        ></iframe>
       </div>
       <Image
         class="community-sticker"
@@ -91,6 +102,14 @@ import { site } from '../data/site';
 
   .community {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+
+  .event-embed {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
   }
 
   .community-sticker {
